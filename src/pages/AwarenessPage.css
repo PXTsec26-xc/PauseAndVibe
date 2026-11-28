@@ -1,0 +1,217 @@
+.awareness-page {
+  width: 100%;
+}
+
+.awareness-statement {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.35rem;
+  color: var(--border-gold);
+  margin-bottom: 1rem;
+}
+
+.awareness-intro-text {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* Grid */
+.awareness-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2.2rem;
+  margin: 3.5rem 0 2.5rem;
+}
+
+.awareness-card {
+  background: rgba(0, 23, 46, 0.55);
+  border: 1px solid rgba(231, 213, 174, 0.2);
+  border-radius: 20px;
+  padding: 2.4rem 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.3s ease;
+}
+
+.awareness-card:hover {
+  border-color: rgba(231, 213, 174, 0.5);
+  transform: translateY(-4px);
+  box-shadow: 0 10px 30px rgba(0, 10, 25, 0.6);
+  background: rgba(0, 28, 56, 0.75);
+}
+
+.card-top-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.8rem;
+}
+
+.art-category {
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--electric-blue);
+  text-transform: uppercase;
+}
+
+.art-read-time {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.art-title {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: var(--text-ivory);
+  margin-bottom: 1rem;
+  line-height: 1.45;
+}
+
+.art-lead {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 1.8rem;
+  flex: 1;
+}
+
+.art-read-link {
+  font-size: 0.95rem;
+  color: var(--border-gold);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.art-read-link:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+}
+
+.awareness-disclaimer-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  background: rgba(0, 15, 33, 0.6);
+  border: 1px solid rgba(231, 213, 174, 0.15);
+  border-radius: 14px;
+  padding: 1.4rem 1.6rem;
+  margin-top: 2rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.disclaimer-star {
+  color: var(--border-gold);
+  font-size: 1.1rem;
+}
+
+/* Individual Article View */
+.awareness-article-view {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.article-header {
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid rgba(231, 213, 174, 0.15);
+}
+
+.article-category-badge {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  color: var(--electric-blue);
+  margin-bottom: 0.8rem;
+  text-transform: uppercase;
+}
+
+.article-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-weight: 300;
+  color: var(--text-ivory);
+  line-height: 1.3;
+  margin-bottom: 1rem;
+}
+
+.article-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--border-gold);
+  margin-bottom: 1.5rem;
+}
+
+.article-lead-paragraph {
+  font-size: 1.2rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  font-style: italic;
+  font-family: var(--font-serif);
+}
+
+.article-content-body {
+  margin-bottom: 4rem;
+}
+
+.article-text-section {
+  margin-bottom: 2.8rem;
+}
+
+.article-text-section h2 {
+  font-family: var(--font-heading);
+  font-size: 1.55rem;
+  font-weight: 400;
+  color: var(--text-ivory);
+  margin-bottom: 1rem;
+}
+
+.article-text-section p {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+
+.article-embedded-explorer {
+  margin: 3rem 0;
+}
+
+.article-footer-cta {
+  background: radial-gradient(circle at center, rgba(8, 127, 232, 0.15) 0%, rgba(0, 17, 38, 0.8) 80%);
+  border: 1px solid rgba(231, 213, 174, 0.25);
+  border-radius: 20px;
+  padding: 3rem 2.5rem;
+  text-align: center;
+}
+
+.article-footer-cta h3 {
+  font-family: var(--font-heading);
+  font-size: 1.7rem;
+  font-weight: 300;
+  color: var(--text-ivory);
+  margin-bottom: 0.6rem;
+}
+
+.article-footer-cta p {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  margin-bottom: 2rem;
+}
+
+.article-cta-btn-row {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}

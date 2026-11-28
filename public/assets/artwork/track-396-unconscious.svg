@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <radialGradient id="bg6" cx="50%" cy="50%" r="75%">
+      <stop offset="0%" stop-color="#240c1e"/>
+      <stop offset="50%" stop-color="#12050e"/>
+      <stop offset="100%" stop-color="#040103"/>
+    </radialGradient>
+    <radialGradient id="glow6" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff0055" stop-opacity="0.75"/>
+      <stop offset="60%" stop-color="#790038" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="roseGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff758c"/>
+      <stop offset="50%" stop-color="#ff0055"/>
+      <stop offset="100%" stop-color="#790038"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="500" height="500" fill="url(#bg6)"/>
+  <circle cx="250" cy="235" r="185" fill="url(#glow6)"/>
+
+  <!-- Uncoiling Labyrinth & Energy Vortex -->
+  <g stroke="url(#roseGold)" fill="none" opacity="0.65" stroke-width="1.3">
+    <circle cx="250" cy="235" r="160" stroke-dasharray="2 3"/>
+    <circle cx="250" cy="235" r="130"/>
+    <circle cx="250" cy="235" r="100" stroke-dasharray="4 2"/>
+    
+    <!-- Dissolving Blockage Geometry -->
+    <polygon points="250,145 325,280 175,280" stroke="#ff758c" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <polygon points="250,325 175,190 325,190" stroke="#ff0055" stroke-width="1.5" opacity="0.7"/>
+    <circle cx="250" cy="235" r="65" stroke="#ff758c"/>
+  </g>
+
+  <circle cx="250" cy="235" r="42" fill="#12050e" stroke="url(#roseGold)" stroke-width="2"/>
+  <text x="250" y="230" font-family="'Cinzel', Georgia, serif" font-size="20" font-weight="bold" fill="#ff758c" text-anchor="middle">396</text>
+  <text x="250" y="249" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="600" fill="#ff0055" text-anchor="middle" letter-spacing="2">Hz</text>
+
+  <!-- Typography Banner -->
+  <rect x="30" y="405" width="440" height="65" rx="10" fill="#0a0207" fill-opacity="0.85" stroke="#ff0055" stroke-opacity="0.25" stroke-width="1"/>
+  <text x="250" y="432" font-family="'Cinzel', Georgia, serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="1">DESTROY UNCONSCIOUS BLOCKAGES</text>
+  <text x="250" y="453" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="500" fill="#ff758c" text-anchor="middle" letter-spacing="1.5">MUSIC BODY AND SPIRIT &bull; 41:59</text>
+</svg>

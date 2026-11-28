@@ -1,0 +1,242 @@
+.subpage-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 3rem 2rem 6rem;
+  color: var(--text-ivory);
+}
+
+.subpage-hero {
+  text-align: center;
+  max-width: 820px;
+  margin: 2rem auto 4.5rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid rgba(231, 213, 174, 0.15);
+}
+
+.subpage-eyebrow {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  letter-spacing: 0.28em;
+  color: var(--border-gold);
+  margin-bottom: 0.8rem;
+  text-transform: uppercase;
+}
+
+.subpage-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2.2rem, 3.8vw, 3.6rem);
+  font-weight: 300;
+  color: var(--text-ivory);
+  letter-spacing: 0.02em;
+  margin-bottom: 1.2rem;
+  text-shadow: 0 0 25px rgba(247, 230, 200, 0.2);
+}
+
+.subpage-lead {
+  font-size: 1.15rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.about-section {
+  padding: 4rem 0;
+  border-bottom: 1px solid rgba(231, 213, 174, 0.1);
+}
+
+.about-section.alt-bg {
+  background: rgba(0, 23, 46, 0.35);
+  border-radius: 24px;
+  padding: 4rem 2.5rem;
+  border: 1px solid rgba(231, 213, 174, 0.15);
+}
+
+.about-grid-2col {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 3.5rem;
+  align-items: center;
+}
+
+.section-eyebrow {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  letter-spacing: 0.24em;
+  color: var(--border-gold);
+  margin-bottom: 0.6rem;
+}
+
+.section-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.8rem, 2.6vw, 2.6rem);
+  font-weight: 300;
+  color: var(--text-ivory);
+  margin-bottom: 1.4rem;
+}
+
+.body-paragraph {
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  margin-bottom: 1.2rem;
+}
+
+.about-highlight-card {
+  background: radial-gradient(circle at center, rgba(8, 127, 232, 0.12) 0%, rgba(0, 17, 38, 0.85) 80%);
+  border: 1px solid rgba(231, 213, 174, 0.3);
+  border-radius: 20px;
+  padding: 2.8rem 2.2rem;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 10, 25, 0.6);
+}
+
+.card-ornament {
+  color: var(--border-gold);
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+}
+
+.highlight-quote {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 300;
+  color: var(--text-ivory);
+  margin-bottom: 1.2rem;
+  letter-spacing: 0.02em;
+}
+
+.highlight-sub {
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.section-centered-header {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 3rem;
+}
+
+.section-sub {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.approach-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.8rem;
+}
+
+.pillar-card {
+  background: rgba(0, 17, 38, 0.65);
+  border: 1px solid rgba(231, 213, 174, 0.18);
+  border-radius: 16px;
+  padding: 2rem 1.6rem;
+  transition: all 0.25s ease;
+}
+
+.pillar-card:hover {
+  border-color: rgba(231, 213, 174, 0.45);
+  transform: translateY(-4px);
+}
+
+.pillar-num {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  color: var(--electric-blue);
+  font-weight: 600;
+  margin-bottom: 0.8rem;
+}
+
+.pillar-card h4 {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--text-ivory);
+  margin-bottom: 0.8rem;
+}
+
+.pillar-card p {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* Founder Section */
+.founder-card-box {
+  background: radial-gradient(circle at 30% 30%, rgba(8, 127, 232, 0.12) 0%, rgba(0, 15, 33, 0.88) 70%);
+  border: 1px solid rgba(231, 213, 174, 0.3);
+  border-radius: 24px;
+  padding: 3.5rem 3rem;
+  box-shadow: 0 12px 40px rgba(0, 10, 25, 0.7);
+}
+
+.founder-name {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-weight: 300;
+  color: var(--text-ivory);
+  margin-bottom: 1.2rem;
+}
+
+.founder-roles-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 2rem;
+}
+
+.role-tag {
+  background: rgba(231, 213, 174, 0.12);
+  border: 1px solid rgba(231, 213, 174, 0.35);
+  border-radius: 9999px;
+  padding: 0.4rem 1.1rem;
+  font-size: 0.88rem;
+  color: var(--border-gold);
+}
+
+.founder-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-top: 2.5rem;
+  flex-wrap: wrap;
+}
+
+.founder-sec-link {
+  color: var(--text-ivory);
+  text-decoration: none;
+  font-size: 1.05rem;
+  transition: all 0.2s ease;
+}
+
+.founder-sec-link:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+}
+
+.mission-quote-pill {
+  display: inline-block;
+  margin-top: 1.5rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--border-gold);
+  border-left: 2px solid var(--border-gold);
+  padding-left: 1.2rem;
+}
+
+@media (max-width: 900px) {
+  .about-grid-2col {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .founder-card-box {
+    padding: 2.2rem 1.6rem;
+  }
+}

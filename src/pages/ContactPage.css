@@ -1,0 +1,279 @@
+.contact-page {
+  width: 100%;
+}
+
+.contact-layout-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 3.5rem;
+  align-items: flex-start;
+}
+
+/* Info Column */
+.info-card-box {
+  background: radial-gradient(circle at 30% 30%, rgba(8, 127, 232, 0.12) 0%, rgba(0, 15, 33, 0.88) 75%);
+  border: 1px solid rgba(231, 213, 174, 0.28);
+  border-radius: 24px;
+  padding: 3rem 2.4rem;
+  box-shadow: 0 10px 35px rgba(0, 10, 25, 0.6);
+}
+
+.info-lead-name {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 300;
+  color: var(--text-ivory);
+  margin-bottom: 0.5rem;
+}
+
+.info-lead-role {
+  font-size: 0.88rem;
+  color: var(--border-gold);
+  line-height: 1.55;
+  margin-bottom: 2.2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(231, 213, 174, 0.12);
+}
+
+.verified-channels-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  margin-bottom: 2.5rem;
+}
+
+.channel-label {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  color: var(--electric-blue);
+  margin-bottom: 0.4rem;
+}
+
+.channel-numbers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.channel-link {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: var(--text-ivory);
+  text-decoration: none;
+  font-weight: 400;
+  transition: all 0.2s ease;
+}
+
+.channel-link:hover {
+  color: #FFFFFF;
+  text-shadow: 0 0 10px rgba(247, 230, 200, 0.4);
+}
+
+.channel-text {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--text-ivory);
+  margin-bottom: 0.25rem;
+}
+
+.channel-subtext {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.direct-mailto-card {
+  background: rgba(0, 23, 46, 0.6);
+  border: 1px solid rgba(231, 213, 174, 0.2);
+  border-radius: 16px;
+  padding: 1.6rem 1.4rem;
+}
+
+.direct-mailto-card h4 {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  color: var(--text-ivory);
+  margin-bottom: 0.4rem;
+}
+
+.direct-mailto-card p {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+.direct-mail-btn {
+  font-size: 0.9rem;
+}
+
+/* Form Column */
+.form-wrapper-box {
+  background: rgba(0, 15, 33, 0.75);
+  border: 1px solid rgba(231, 213, 174, 0.25);
+  border-radius: 24px;
+  padding: 3rem 2.8rem;
+  box-shadow: 0 12px 40px rgba(0, 10, 25, 0.6);
+  backdrop-filter: blur(14px);
+}
+
+.form-eyebrow {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  color: var(--border-gold);
+  margin-bottom: 0.5rem;
+}
+
+.form-title {
+  font-family: var(--font-heading);
+  font-size: 1.85rem;
+  font-weight: 300;
+  color: var(--text-ivory);
+  margin-bottom: 0.5rem;
+}
+
+.form-sub {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin-bottom: 2rem;
+}
+
+.sanctuary-contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.input-row-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+}
+
+.input-group label {
+  font-size: 0.9rem;
+  color: var(--text-ivory);
+}
+
+.input-group input,
+.input-group select,
+.input-group textarea {
+  background: rgba(0, 23, 46, 0.7);
+  border: 1px solid rgba(231, 213, 174, 0.25);
+  border-radius: 10px;
+  padding: 0.85rem 1.1rem;
+  color: var(--text-ivory);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.input-group input:focus,
+.input-group select:focus,
+.input-group textarea:focus {
+  border-color: var(--border-gold);
+  box-shadow: 0 0 12px rgba(231, 213, 174, 0.3);
+}
+
+.input-group input.error,
+.input-group textarea.error {
+  border-color: #FF6B6B;
+}
+
+.error-text {
+  font-size: 0.82rem;
+  color: #FF8585;
+}
+
+.consent-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.consent-checkbox-row input {
+  margin-top: 0.2rem;
+  accent-color: var(--border-gold);
+}
+
+.submit-inquiry-btn {
+  margin-top: 0.8rem;
+  align-self: flex-start;
+}
+
+/* Success Box */
+.form-success-box {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+}
+
+.success-check {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(110, 255, 84, 0.2);
+  color: #6EFF54;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  margin: 0 auto 1.5rem;
+  border: 1px solid #6EFF54;
+}
+
+.form-success-box h4 {
+  font-family: var(--font-heading);
+  font-size: 1.7rem;
+  color: var(--text-ivory);
+  margin-bottom: 0.8rem;
+}
+
+.form-success-box p {
+  font-size: 1.02rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin-bottom: 1.8rem;
+}
+
+.fallback-mailto-notice {
+  background: rgba(0, 23, 46, 0.6);
+  border: 1px solid rgba(231, 213, 174, 0.2);
+  border-radius: 12px;
+  padding: 1.2rem;
+  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.direct-mail-confirm {
+  color: var(--border-gold);
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+@media (max-width: 960px) {
+  .contact-layout-grid {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+  .input-row-2col {
+    grid-template-columns: 1fr;
+  }
+}
