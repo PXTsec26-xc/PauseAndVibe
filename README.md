@@ -155,5 +155,5 @@ npm run test:auth
 
 - **Founder & Lead Practitioner:** Fatema Noorani
 - **Design & Identity:** Pause & Vibe Sanctuary Design System
-- **Engineered by:** PXTsec26-xc
+- **Engineered by:** NiyatiSharma (PXT)
 - **License:** Proprietary / All Rights Reserved
