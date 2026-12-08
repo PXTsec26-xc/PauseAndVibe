@@ -200,17 +200,17 @@
 }
 
 .article-footer-cta {
-  background: radial-gradient(circle at center, rgba(8, 127, 232, 0.15) 0%, rgba(0, 17, 38, 0.8) 80%);
-  border: 1px solid rgba(231, 213, 174, 0.25);
-  border-radius: 20px;
+  background: radial-gradient(circle at 50% 25%, rgba(185, 169, 214, 0.16) 0%, rgba(24, 43, 74, 0.78) 58%, rgba(16, 23, 45, 0.92) 100%);
+  border: 1px solid rgba(216, 189, 131, 0.28);
+  border-radius: 22px;
   padding: clamp(1.6rem, 3.5vw, 3rem) clamp(1.15rem, 3vw, 2.5rem);
   text-align: center;
 }
 
 .article-footer-cta h3 {
-  font-family: var(--font-heading);
-  font-size: 1.7rem;
-  font-weight: 300;
+  font-family: var(--font-serif);
+  font-size: 1.95rem;
+  font-weight: 500;
   color: var(--text-ivory);
   margin-bottom: 0.6rem;
 }

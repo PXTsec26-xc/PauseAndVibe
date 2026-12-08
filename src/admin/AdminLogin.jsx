@@ -41,7 +41,7 @@ export default function AdminLogin({ onLoginSuccess }) {
   };
 
   return (
-    <div className="pv-admin-login-wrapper">
+    <main className="pv-admin-login-wrapper" id="main-content">
       <div className="pv-admin-login-card">
         {/* Brand Header */}
         <div className="pv-admin-login-header">
@@ -134,6 +134,6 @@ export default function AdminLogin({ onLoginSuccess }) {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
