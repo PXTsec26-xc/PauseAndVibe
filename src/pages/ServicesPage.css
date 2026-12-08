@@ -25,21 +25,23 @@
 }
 
 .service-master-card {
-  background: rgba(0, 23, 46, 0.55);
-  border: 1px solid rgba(231, 213, 174, 0.2);
-  border-radius: 20px;
-  padding: 2.4rem 2rem;
+  background: var(--glass-bg);
+  border: 1px solid rgba(216, 189, 131, 0.22);
+  border-radius: 22px;
+  padding: 2.3rem 1.95rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: all 0.3s ease;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 36px rgba(7, 11, 24, 0.48);
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
 .service-master-card:hover {
-  border-color: rgba(231, 213, 174, 0.5);
+  border-color: rgba(216, 189, 131, 0.52);
   transform: translateY(-4px);
-  box-shadow: 0 10px 30px rgba(0, 10, 25, 0.6);
-  background: rgba(0, 28, 56, 0.75);
+  box-shadow: 0 18px 44px rgba(7, 11, 24, 0.72), 0 0 24px rgba(185, 169, 214, 0.14);
 }
 
 .card-eyebrow {
@@ -53,11 +55,11 @@
 }
 
 .card-title {
-  font-family: var(--font-heading);
-  font-size: 1.45rem;
-  font-weight: 400;
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 500;
   color: var(--text-ivory);
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.85rem;
 }
 
 .card-lead {

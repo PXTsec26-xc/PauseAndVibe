@@ -120,6 +120,15 @@ export default function ContactPage() {
               </div>
             </div>
 
+            <div className="contact-sanctuary-visual">
+              <img
+                src="/assets/celestial/sanctuary-stones-candle.jpg"
+                alt="Zen stones beside a candle reflecting softly on still twilight water"
+                className="contact-sanctuary-img"
+                decoding="async"
+              />
+            </div>
+
             <div className="direct-mailto-card">
               <h4>Direct Email Dispatch</h4>
               <p>Prefer sending an instant email directly from your email client?</p>

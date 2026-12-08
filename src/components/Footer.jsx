@@ -9,9 +9,25 @@ export default function Footer() {
         {/* Top Brand Info */}
         <div className="footer-top-grid">
           <div className="footer-brand-col">
-            <Link to="/" className="footer-logo">
-              <span className="footer-logo-1">pause &amp;</span>
-              <span className="footer-logo-2">वाइब</span>
+            <Link to="/" className="footer-logo" aria-label="Pause & Vibe Home">
+              <svg
+                className="footer-lotus-icon"
+                viewBox="0 0 48 40"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path d="M24 5C21.2 12.2 21.2 19.6 24 26.5C26.8 19.6 26.8 12.2 24 5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                <path d="M24 26.5C18.5 23.2 14.5 17.5 14 10.5C18.8 13.8 22 19.6 24 26.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                <path d="M24 26.5C29.5 23.2 33.5 17.5 34 10.5C29.2 13.8 26 19.6 24 26.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                <path d="M24 27C16.2 26.6 10.2 22.8 7 17C12.5 17.8 18.4 21.4 24 27Z" stroke="currentColor" strokeWidth="1.45" strokeLinejoin="round" />
+                <path d="M24 27C31.8 26.6 37.8 22.8 41 17C35.5 17.8 29.6 21.4 24 27Z" stroke="currentColor" strokeWidth="1.45" strokeLinejoin="round" />
+                <path d="M12 31.5C16.8 33.8 31.2 33.8 36 31.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+              </svg>
+              <span className="footer-logo-wordmark">
+                <span className="footer-logo-1">pause &amp;</span>
+                <span className="footer-logo-2">वाइब</span>
+              </span>
             </Link>
             <p className="footer-tagline">Feel Your Emotion. Heal Your Body.</p>
             <p className="footer-subline">Pause. Breathe. Heal. Awaken.</p>
