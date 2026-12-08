@@ -125,6 +125,7 @@ export default function ContactPage() {
                 src="/assets/celestial/sanctuary-stones-candle.jpg"
                 alt="Zen stones beside a candle reflecting softly on still twilight water"
                 className="contact-sanctuary-img"
+                loading="lazy"
                 decoding="async"
               />
             </div>
@@ -133,7 +134,7 @@ export default function ContactPage() {
               <h4>Direct Email Dispatch</h4>
               <p>Prefer sending an instant email directly from your email client?</p>
               <a 
-                href={`mailto:pausenvibe@gmail.com?subject=Session Inquiry - ${encodeURIComponent(formData.service)}&body=Hello Fatema,%0D%0A%0D%0AMy name is ${encodeURIComponent(formData.name || '')}. I am interested in ${encodeURIComponent(formData.service)} (${encodeURIComponent(formData.sessionType)}).%0D%0A%0D%0APhone: ${encodeURIComponent(formData.phone || '')}%0D%0A%0D%0AMessage:%0D%0A${encodeURIComponent(formData.message || '')}`}
+                href={`mailto:pausenvibe@gmail.com?subject=${encodeURIComponent(`Session Inquiry - ${formData.service}`)}&body=${encodeURIComponent(`Hello Fatema,\r\n\r\nMy name is ${formData.name || ''}. I am interested in ${formData.service} (${formData.sessionType}).\r\n\r\nPhone: ${formData.phone || ''}\r\n\r\nMessage:\r\n${formData.message || ''}`)}`}
                 className="btn-secondary direct-mail-btn"
               >
                 Open in Email App &rarr;
@@ -163,7 +164,7 @@ export default function ContactPage() {
                 <div className="fallback-mailto-notice">
                   <span>A copy of your inquiry details is also prepared:</span>
                   <a 
-                    href={`mailto:pausenvibe@gmail.com?subject=Session Inquiry Confirmation - ${formData.name}&body=Inquiry for ${formData.service}`}
+                    href={`mailto:pausenvibe@gmail.com?subject=${encodeURIComponent(`Session Inquiry Confirmation - ${formData.name}`)}&body=${encodeURIComponent(`Inquiry for ${formData.service}`)}`}
                     className="direct-mail-confirm"
                   >
                     Send Direct Copy to Studio Concierge

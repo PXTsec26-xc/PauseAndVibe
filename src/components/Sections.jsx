@@ -101,6 +101,7 @@ export default function Sections() {
                 src="/assets/celestial/philosophy-arch.jpg"
                 alt="Meditating figure bathed in warm sunrise light over misty peaks"
                 className="philosophy-arch-image"
+                loading="lazy"
                 decoding="async"
               />
             </div>
@@ -318,6 +319,7 @@ export default function Sections() {
               src="/assets/celestial/sanctuary-stones-candle.jpg"
               alt="Calm sanctuary zen stones beside a warm candle in twilight water"
               className="booking-sanctuary-img"
+              loading="lazy"
               decoding="async"
             />
           </div>
