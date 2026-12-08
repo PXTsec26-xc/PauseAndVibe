@@ -1,0 +1,64 @@
+# ==============================================================================
+# Pause & Vibe - Vercel Deployment Exclusions
+# Prevents local databases, backups, secrets, local builds, and verified
+# unreferenced legacy/dev assets from being uploaded during `vercel deploy`.
+# ==============================================================================
+
+# Local SQLite databases, WAL/SHM journals & backups (root /data/ only — preserve src/data/)
+/data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Environment files & credentials (preserve .env.example template)
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.cert
+*.crt
+.admin_secret.json
+data/.admin_secret.json
+
+# Local prebuilt Vite output (Vercel builds fresh via `npm run build` -> dist)
+dist/
+dist-ssr/
+
+# Backups, temporary artifacts, and logs
+*.bak
+*.tmp
+*.temp
+*~
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Unreferenced verification screenshots & legacy 3D / fitness-redesign assets (Category C)
+public/models/
+public/draco/
+public/assets/studio/
+public/assets/admin_verify_*.png
+public/assets/rendered_*.png
+public/assets/anatomy_explorer_*.png
+public/assets/page_*.png
+public/assets/bodymap_reference.jpg
+public/assets/body_*.png
+public/assets/head_crop.png
+public/assets/male_front_texture.png
+public/assets/reference*.png
+public/assets/reference.jpg
+public/assets/test_male_render.png
+public/assets/clean-full-bg.jpg
+public/assets/meditation-artwork-raw.png
+public/assets/meditation-artwork.png
+*_verify_*.png
+src/data/anatomyData.js
+src/components/HeroShowcase.jsx
+src/components/HeroShowcase.css
+src/components/VideoPreviewModal.jsx
+src/components/VideoPreviewModal.css

@@ -14,8 +14,6 @@ import TestimonialsPage from './pages/TestimonialsPage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import AdminApp from './admin/AdminApp.jsx';
-import { AudioPlayerProvider } from './context/AudioPlayerContext.jsx';
-import AudioMiniPlayer from './components/AudioMiniPlayer.jsx';
 
 import './App.css';
 
@@ -34,7 +32,7 @@ function MainAppContent() {
   const isHome = path === '/' || path === '';
   const isAbout = path === '/about';
   const isServices = path.startsWith('/services');
-  const isExplore = path.startsWith('/explore');
+  const isExplore = path === '/explore' || path === '/explore/' || path === '/explore/emotional-body-map' || path === '/explore/emotional-body-map/';
   const isAwareness = path.startsWith('/awareness');
   const isTestimonials = path === '/testimonials';
   const isContact = path === '/contact';
@@ -115,10 +113,7 @@ function MainAppContent() {
 export default function App() {
   return (
     <RouterProvider>
-      <AudioPlayerProvider>
-        <MainAppContent />
-        <AudioMiniPlayer />
-      </AudioPlayerProvider>
+      <MainAppContent />
     </RouterProvider>
   );
 }

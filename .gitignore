@@ -25,7 +25,7 @@ dist-ssr/
 .admin_secret.json
 
 # SQLite production database & backups
-data/
+/data/
 *.db
 *.db-journal
 *.db-wal

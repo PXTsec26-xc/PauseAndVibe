@@ -40,8 +40,7 @@ export default function Header() {
   ];
 
   const exploreSubItems = [
-    { name: 'Emotional Body Map (3D)', path: '/explore/emotional-body-map' },
-    { name: 'Sound Healing Library', path: '/explore/sound-library' }
+    { name: 'Emotional Body Map', path: '/explore/emotional-body-map' }
   ];
 
   const isHomeActive = currentPath === '/';

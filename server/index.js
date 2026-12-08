@@ -36,7 +36,14 @@ const server = http.createServer(async (req, res) => {
     if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
       try {
         const chunks = [];
+        let totalBytes = 0;
         for await (const chunk of req) {
+          totalBytes += chunk.length;
+          if (totalBytes > 1024 * 1024) {
+            res.writeHead(413, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ success: false, error: 'Request payload exceeds maximum limit.' }));
+            return;
+          }
           chunks.push(chunk);
         }
         const rawBody = Buffer.concat(chunks).toString('utf8');
@@ -44,31 +51,45 @@ const server = http.createServer(async (req, res) => {
           body = JSON.parse(rawBody);
         }
       } catch (err) {
-        console.warn('API body parse error:', err.message);
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ success: false, error: 'Invalid JSON request body.' }));
+        return;
       }
     }
     return handleApiRequest(req, res, urlObj, body);
   }
 
-  // Handle static assets from dist/
-  let filePath = path.join(distDir, urlObj.pathname);
+  // Handle static assets from dist/ (with path traversal guard)
+  const resolvedDist = path.resolve(distDir);
+  let filePath = path.resolve(resolvedDist, '.' + urlObj.pathname);
+  if (!filePath.startsWith(resolvedDist)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain' });
+    res.end('Forbidden');
+    return;
+  }
   if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
     filePath = path.join(filePath, 'index.html');
   }
 
+  const staticHeaders = {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin'
+  };
+
   if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
     const ext = path.extname(filePath).toLowerCase();
     const mime = MIME_TYPES[ext] || 'application/octet-stream';
-    res.writeHead(200, { 'Content-Type': mime });
+    res.writeHead(200, { ...staticHeaders, 'Content-Type': mime });
     fs.createReadStream(filePath).pipe(res);
   } else {
     // SPA fallback to dist/index.html
     const indexHtml = path.join(distDir, 'index.html');
     if (fs.existsSync(indexHtml)) {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.writeHead(200, { ...staticHeaders, 'Content-Type': 'text/html; charset=utf-8' });
       fs.createReadStream(indexHtml).pipe(res);
     } else {
-      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      res.writeHead(404, { ...staticHeaders, 'Content-Type': 'text/plain' });
       res.end('Not Found. Please run "npm run build" first.');
     }
   }

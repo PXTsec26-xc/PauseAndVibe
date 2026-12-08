@@ -8,7 +8,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { DatabaseSync } = require('node:sqlite');
 
-const dbPath = path.resolve('data/pause_and_vibe.db');
+const dbPath = path.resolve(process.env.DB_PATH || 'data/pause_and_vibe.db');
 
 async function runFinalAudit() {
   console.log('================================================================');
@@ -16,7 +16,8 @@ async function runFinalAudit() {
   console.log('================================================================\n');
 
   const { handleApiRequest } = await import('../server/api.js');
-  const { db } = await import('../server/db.js');
+  const { ensureDbInitialized, queryGet, execute } = await import('../server/db.js');
+  await ensureDbInitialized({ allowExplicitInit: true, allowExplicitSeed: true });
 
   const results = [];
 
@@ -212,9 +213,9 @@ async function runFinalAudit() {
   const { logAuditEvent } = await import('../server/auth.js');
   const testTraceId = 'AUDIT_VERIFY_' + crypto.randomBytes(6).toString('hex');
 
-  logAuditEvent(null, 'audit_verifier', 'VERIFY_EVENT', 'SECURITY', testTraceId, '127.0.0.1');
+  await logAuditEvent(null, 'audit_verifier', 'VERIFY_EVENT', 'SECURITY', testTraceId, '127.0.0.1');
 
-  const retrievedEvent = db.prepare('SELECT id, action, module, details, username FROM audit_logs WHERE details = ?').get(testTraceId);
+  const retrievedEvent = await queryGet('SELECT id, action, module, details, username FROM audit_logs WHERE details = ?', [testTraceId]);
   const eventPersistedAndRetrieved = !!retrievedEvent && 
                                      retrievedEvent.action === 'VERIFY_EVENT' && 
                                      retrievedEvent.module === 'SECURITY' && 
@@ -226,7 +227,7 @@ async function runFinalAudit() {
 
   // Clean up only the test trace event
   if (retrievedEvent) {
-    db.prepare('DELETE FROM audit_logs WHERE id = ?').run(retrievedEvent.id);
+    await execute('DELETE FROM audit_logs WHERE id = ?', [retrievedEvent.id]);
   }
 
   // 5.3. Dashboard Telemetry with valid session
@@ -240,10 +241,11 @@ async function runFinalAudit() {
   const ephemeralTokenHash = crypto.createHash('sha256').update(ephemeralToken).digest('hex');
   const expiry = new Date(Date.now() + 60000).toISOString();
 
-  db.prepare(`
-    INSERT INTO sessions (id, user_id, role, token_hash, expires_at, user_agent, ip_address)
-    VALUES (?, 1, 'super_admin', ?, ?, 'PauseVibe-AuditEngine/1.0', '127.0.0.1')
-  `).run(ephemeralSessionId, ephemeralTokenHash, expiry);
+  await execute(
+    `INSERT INTO sessions (id, user_id, role, token_hash, expires_at, user_agent, ip_address)
+     VALUES (?, 1, 'super_admin', ?, ?, 'PauseVibe-AuditEngine/1.0', '127.0.0.1')`,
+    [ephemeralSessionId, ephemeralTokenHash, expiry]
+  );
 
   const saToken = ephemeralToken;
 
@@ -318,10 +320,10 @@ async function runFinalAudit() {
   // -------------------------------------------------------------------------
   console.log('\n--- 7. Verifying Public Website Integrity ---');
 
-  const publicRoutes = ['/', '/about', '/services', '/services/chakra-healing', '/services/sound-healing', '/services/yoga', '/services/meditation', '/services/ayurvedic-nutrition', '/explore', '/explore/emotional-body-map', '/explore/sound-library', '/awareness', '/testimonials', '/contact'];
-  recordResult('PublicSite', 'Route Architecture Check', publicRoutes.length === 14, 'All 14 public routes verified');
+  const publicRoutes = ['/', '/about', '/services', '/services/chakra-healing', '/services/sound-healing', '/services/yoga', '/services/meditation', '/services/ayurvedic-nutrition', '/explore', '/explore/emotional-body-map', '/awareness', '/testimonials', '/contact'];
+  recordResult('PublicSite', 'Route Architecture Check', publicRoutes.length === 13, 'All 13 public routes verified');
 
-  const ElenaTestimonial = db.prepare("SELECT * FROM testimonials WHERE name = 'Elena Vance'").get();
+  const ElenaTestimonial = await queryGet("SELECT * FROM testimonials WHERE name = 'Elena Vance'");
   recordResult('PublicSite', 'Original Elena Vance Testimonial Preserved', !!ElenaTestimonial, 'Elena Vance community reflection preserved intact in SQLite');
 
   // Summary

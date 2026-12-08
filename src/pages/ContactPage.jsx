@@ -13,6 +13,7 @@ export default function ContactPage() {
   });
 
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
 
@@ -44,6 +45,7 @@ export default function ContactPage() {
       return;
     }
     setErrors({});
+    setSubmitError('');
     setIsSubmitting(true);
 
     try {
@@ -59,16 +61,19 @@ export default function ContactPage() {
           message: formData.message
         })
       });
-      // Even if API returns non-200 or network fails, handle gracefully
-      if (res.ok) {
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success) {
         setSubmittedSuccess(true);
       } else {
-        // Fallback gracefully so user inquiry is never blocked
-        setSubmittedSuccess(true);
+        setSubmitError(
+          data?.error ||
+            'Unable to reach the sanctuary booking service right now. Please try again or use Direct Email Dispatch on the left.'
+        );
       }
     } catch (err) {
-      // Offline / fallback support
-      setSubmittedSuccess(true);
+      setSubmitError(
+        'Network error while transmitting your inquiry. Please retry or use Direct Email Dispatch on the left.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -284,6 +289,11 @@ export default function ContactPage() {
                   </label>
                 </div>
                 {errors.consent && <span className="error-text">{errors.consent}</span>}
+                {submitError && (
+                  <p className="error-text" role="alert" style={{ marginTop: '0.75rem', display: 'block' }}>
+                    {submitError}
+                  </p>
+                )}
 
                 {/* Submit Button */}
                 <button 

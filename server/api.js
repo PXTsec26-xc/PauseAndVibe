@@ -1,21 +1,65 @@
 /**
- * Pause & Vibe - REST API Request Handlers
+ * Pause & Vibe - REST API Request Handlers (Async Turso + Local SQLite Adapter)
  * Clean, secure request router for all /api endpoints.
  */
 
-import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
-import { db, hashPassword } from './db.js';
-import { 
-  verifyPassword, 
-  isRateLimited, 
-  recordLoginAttempt, 
-  createSession, 
-  validateSession, 
-  destroySession, 
-  logAuditEvent 
+import {
+  getDatabaseMode,
+  isSchemaMissingError,
+  verifyDatabaseConnectivity,
+  queryAll,
+  queryGet,
+  execute,
+  hashPasswordBcrypt
+} from './db.js';
+import {
+  getClientIp,
+  verifyPassword,
+  isRateLimited,
+  recordLoginAttempt,
+  createSession,
+  validateSession,
+  destroySession,
+  logAuditEvent
 } from './auth.js';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const VALID_USER_ROLES = new Set(['super_admin', 'admin', 'content_manager', 'support_manager']);
+const VALID_USER_STATUSES = new Set(['active', 'inactive', 'suspended']);
+const VALID_CONTENT_STATUSES = new Set(['draft', 'published']);
+const VALID_MESSAGE_STATUSES = new Set(['unread', 'in_progress', 'resolved']);
+const VALID_TESTIMONIAL_STATUSES = new Set(['pending', 'approved', 'rejected']);
+
+function readTrimmedString(value, maxLength) {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > maxLength) return null;
+  return trimmed;
+}
+
+function readOptionalString(value, maxLength) {
+  if (value === undefined || value === null) return '';
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (trimmed.length > maxLength) return null;
+  return trimmed;
+}
+
+function setSecurityHeaders(req, res) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Vary', 'Origin');
+
+  const requestOrigin = req?.headers?.origin;
+  const allowedOrigin = process.env.ALLOWED_ORIGIN && process.env.ALLOWED_ORIGIN.trim();
+  if (requestOrigin && allowedOrigin && requestOrigin === allowedOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  }
+}
 
 /**
  * Main API request dispatcher
@@ -23,22 +67,30 @@ import {
 export async function handleApiRequest(req, res, urlObj, body) {
   const pathname = urlObj.pathname;
   const method = req.method;
-  const ipAddress = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
+  const ipAddress = getClientIp(req);
+
+  setSecurityHeaders(req, res);
+
+  if (method === 'OPTIONS') {
+    res.statusCode = 204;
+    res.end();
+    return;
+  }
 
   // Helper response functions
   const json = (statusCode, data) => {
     res.statusCode = statusCode;
-    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.end(JSON.stringify(data));
   };
 
-  const error = (statusCode, message) => {
-    json(statusCode, { success: false, error: message });
+  const error = (statusCode, message, extra = {}) => {
+    json(statusCode, { success: false, error: message, ...extra });
   };
 
-  // Helper to require authentication
-  const requireAuth = (allowedRoles = []) => {
-    const session = validateSession(req);
+  // Helper to require authentication (async session check)
+  const requireAuth = async (allowedRoles = []) => {
+    const session = await validateSession(req);
     if (!session) {
       error(401, 'Unauthorized: Valid administrative session required.');
       return null;
@@ -52,91 +104,112 @@ export async function handleApiRequest(req, res, urlObj, body) {
 
   try {
     // =======================================================================
+    // 0. READ-ONLY HEALTH & CONNECTIVITY CHECK
+    // =======================================================================
+
+    // GET /api/health - Minimal read-only DB connectivity & schema readiness check
+    if (pathname === '/api/health' && method === 'GET') {
+      const health = await verifyDatabaseConnectivity();
+      if (!health.schemaReady) {
+        return json(503, {
+          success: false,
+          status: 'degraded',
+          code: 'DB_NOT_INITIALIZED',
+          database: health.mode,
+          schemaReady: false,
+          missingTablesCount: health.missingTables.length,
+          error: 'Database schema is not initialized.'
+        });
+      }
+      return json(200, {
+        success: true,
+        status: 'operational',
+        database: health.mode,
+        schemaReady: true
+      });
+    }
+
+    // =======================================================================
     // 1. PUBLIC ENDPOINTS
     // =======================================================================
 
     // POST /api/contact - Submit inquiry from /contact page
     if (pathname === '/api/contact' && method === 'POST') {
-      const { name, email, phone, service, sessionType, message } = body || {};
+      const raw = body || {};
+      const name = readTrimmedString(raw.name, 120);
+      const email = readTrimmedString(raw.email, 180);
+      const phone = readTrimmedString(raw.phone, 40);
+      const message = readTrimmedString(raw.message, 5000);
+      const service = readOptionalString(raw.service, 120) || 'General Inquiry';
+      const sessionType = readOptionalString(raw.sessionType, 120) || 'In-Studio';
+
       if (!name || !email || !phone || !message) {
         return error(400, 'All required contact inquiry fields must be provided.');
       }
+      if (!EMAIL_REGEX.test(email)) {
+        return error(400, 'Please provide a valid email address.');
+      }
 
-      const stmt = db.prepare(`
-        INSERT INTO contact_messages (name, email, phone, service, session_type, message, status)
-        VALUES (?, ?, ?, ?, ?, ?, 'unread')
-      `);
-      const result = stmt.run(name, email, phone, service || 'General Inquiry', sessionType || 'In-Studio', message);
-      
-      logAuditEvent(null, name, 'SUBMIT_INQUIRY', 'CONTACT', `Inquiry submitted for ${service}`, ipAddress);
+      const result = await execute(
+        `INSERT INTO contact_messages (name, email, phone, service, session_type, message, status)
+         VALUES (?, ?, ?, ?, ?, ?, 'unread')`,
+        [name, email, phone, service, sessionType, message]
+      );
+
+      await logAuditEvent(null, name, 'SUBMIT_INQUIRY', 'CONTACT', `Inquiry submitted for ${service}`, ipAddress);
       return json(200, { success: true, messageId: result.lastInsertRowid, message: 'Inquiry received with grace.' });
     }
 
     // POST /api/testimonials - Submit reflection from /testimonials page
     if (pathname === '/api/testimonials' && method === 'POST') {
-      const { name, serviceExperienced, reviewText } = body || {};
+      const raw = body || {};
+      const name = readTrimmedString(raw.name, 120);
+      const reviewText = readTrimmedString(raw.reviewText, 3000);
+      const serviceExperienced = readOptionalString(raw.serviceExperienced, 120) || 'Studio Session';
+
       if (!name || !reviewText) {
         return error(400, 'Name and reflection content are required.');
       }
 
-      const stmt = db.prepare(`
-        INSERT INTO testimonials (name, service, review, status, is_published)
-        VALUES (?, ?, ?, 'pending', 0)
-      `);
-      const result = stmt.run(name, serviceExperienced || 'Studio Session', reviewText);
-      
-      logAuditEvent(null, name, 'SUBMIT_TESTIMONIAL', 'TESTIMONIALS', 'New community story submitted for review', ipAddress);
+      const result = await execute(
+        `INSERT INTO testimonials (name, service, review, status, is_published)
+         VALUES (?, ?, ?, 'pending', 0)`,
+        [name, serviceExperienced, reviewText]
+      );
+
+      await logAuditEvent(null, name, 'SUBMIT_TESTIMONIAL', 'TESTIMONIALS', 'New community story submitted for review', ipAddress);
       return json(200, { success: true, testimonialId: result.lastInsertRowid, message: 'Reflection submitted for moderation.' });
     }
 
     // GET /api/public/settings - Public website settings
     if (pathname === '/api/public/settings' && method === 'GET') {
-      const rows = db.prepare("SELECT key, value FROM system_settings WHERE category IN ('general', 'contact', 'announcements')").all();
-      const settings = Object.fromEntries(rows.map(r => [r.key, r.value]));
+      const rows = await queryAll(
+        "SELECT key, value FROM system_settings WHERE category IN ('general', 'contact', 'announcements')"
+      );
+      const settings = Object.fromEntries(rows.map((r) => [r.key, r.value]));
       return json(200, { success: true, settings });
     }
 
-    // GET /api/public/tracks - Retrieve published audio library tracks
-    if (pathname === '/api/public/tracks' && method === 'GET') {
-      const category = urlObj.searchParams.get('category');
-      const frequency = urlObj.searchParams.get('frequency');
-      const search = urlObj.searchParams.get('search');
-      const featured = urlObj.searchParams.get('featured');
+    // GET /api/public/testimonials - Retrieve published community testimonials
+    if (pathname === '/api/public/testimonials' && method === 'GET') {
+      const rows = await queryAll(
+        `SELECT id, name, role, service, review, created_at
+         FROM testimonials
+         WHERE status = 'approved' AND is_published = 1
+         ORDER BY id ASC`
+      );
+      return json(200, { success: true, testimonials: rows });
+    }
 
-      let query = 'SELECT * FROM audio_tracks WHERE is_published = 1';
-      const params = [];
-
-      if (category && category !== 'All') {
-        query += ' AND category = ?';
-        params.push(category);
-      }
-      if (frequency && frequency !== 'All') {
-        query += ' AND frequency = ?';
-        params.push(parseInt(frequency, 10));
-      }
-      if (featured === 'true' || featured === '1') {
-        query += ' AND is_featured = 1';
-      }
-      if (search && search.trim()) {
-        query += ' AND (title LIKE ? OR artist LIKE ? OR description LIKE ?)';
-        const term = `%${search.trim()}%`;
-        params.push(term, term, term);
-      }
-
-      query += ' ORDER BY order_index ASC, created_at ASC';
-
-      const tracks = db.prepare(query).all(...params);
-
-      // Collect distinct categories and frequencies for filter tabs
-      const catRows = db.prepare("SELECT DISTINCT category FROM audio_tracks WHERE is_published = 1").all();
-      const freqRows = db.prepare("SELECT DISTINCT frequency FROM audio_tracks WHERE is_published = 1 AND frequency IS NOT NULL ORDER BY frequency ASC").all();
-
-      return json(200, {
-        success: true,
-        tracks,
-        categories: catRows.map(r => r.category),
-        frequencies: freqRows.map(r => r.frequency)
-      });
+    // GET /api/public/content - Retrieve published sanctuary blog/awareness entries
+    if (pathname === '/api/public/content' && method === 'GET') {
+      const rows = await queryAll(
+        `SELECT id, title, slug, category, excerpt, content, tags, created_at
+         FROM content_entries
+         WHERE status = 'published'
+         ORDER BY id ASC`
+      );
+      return json(200, { success: true, entries: rows });
     }
 
     // =======================================================================
@@ -145,78 +218,86 @@ export async function handleApiRequest(req, res, urlObj, body) {
 
     // POST /api/auth/login
     if (pathname === '/api/auth/login' && method === 'POST') {
-      const { username, password } = body || {};
+      const raw = body || {};
+      const username = readTrimmedString(raw.username, 150);
+      const password = typeof raw.password === 'string' && raw.password.length > 0 && raw.password.length <= 256
+        ? raw.password
+        : null;
       if (!username || !password) {
         return error(400, 'Username and password are required.');
       }
 
       // 1. Rate Limiting Check
-      if (isRateLimited(username, ipAddress)) {
+      if (await isRateLimited(username, ipAddress)) {
         return error(429, 'Account temporarily locked due to excessive failed attempts. Please wait 15 minutes.');
       }
 
       // 2. Fetch User Record
-      const user = db.prepare('SELECT * FROM users WHERE username = ? OR email = ?').get(username, username);
+      const user = await queryGet('SELECT * FROM users WHERE username = ? OR email = ?', [username, username]);
       if (!user) {
-        recordLoginAttempt(username, ipAddress, false);
+        await recordLoginAttempt(username, ipAddress, false);
         return error(401, 'Invalid administrative credentials.');
       }
 
       if (user.status !== 'active') {
-        recordLoginAttempt(username, ipAddress, false);
+        await recordLoginAttempt(username, ipAddress, false);
         return error(403, `Account is currently ${user.status}. Please contact the Super Admin.`);
       }
 
-      // 3. Verify Password Hash
+      // 3. Verify Password Hash (bcrypt or legacy scrypt)
       const isValid = verifyPassword(password, user.salt, user.password_hash);
       if (!isValid) {
-        recordLoginAttempt(username, ipAddress, false);
+        await recordLoginAttempt(username, ipAddress, false);
         return error(401, 'Invalid administrative credentials.');
       }
 
       // 4. Successful Login
-      recordLoginAttempt(username, ipAddress, true);
-      const sessionData = createSession(user, req);
+      await recordLoginAttempt(username, ipAddress, true);
+      const sessionData = await createSession(user, req);
 
       return json(200, { success: true, ...sessionData });
     }
 
     // POST /api/auth/logout
     if (pathname === '/api/auth/logout' && method === 'POST') {
-      const session = validateSession(req);
+      const session = await validateSession(req);
       if (session) {
-        destroySession(session.sessionId, session.userId, session.username, ipAddress);
+        await destroySession(session.sessionId, session.userId, session.username, ipAddress);
       }
       return json(200, { success: true, message: 'Logged out successfully.' });
     }
 
     // GET /api/auth/me
     if (pathname === '/api/auth/me' && method === 'GET') {
-      const session = requireAuth();
+      const session = await requireAuth();
       if (!session) return;
       return json(200, { success: true, user: session });
     }
 
     // PUT /api/auth/change-password
     if (pathname === '/api/auth/change-password' && method === 'PUT') {
-      const session = requireAuth();
+      const session = await requireAuth();
       if (!session) return;
 
       const { currentPassword, newPassword } = body || {};
-      if (!currentPassword || !newPassword || newPassword.length < 8) {
-        return error(400, 'New password must be at least 8 characters long.');
+      if (
+        typeof currentPassword !== 'string' ||
+        typeof newPassword !== 'string' ||
+        !currentPassword ||
+        newPassword.length < 8 ||
+        newPassword.length > 256
+      ) {
+        return error(400, 'New password must be between 8 and 256 characters long.');
       }
 
-      const user = db.prepare('SELECT * FROM users WHERE id = ?').get(session.userId);
-      if (!verifyPassword(currentPassword, user.salt, user.password_hash)) {
+      const user = await queryGet('SELECT * FROM users WHERE id = ?', [session.userId]);
+      if (!user || !verifyPassword(currentPassword, user.salt, user.password_hash)) {
         return error(400, 'Current password verification failed.');
       }
 
-      const newSalt = crypto.randomBytes(16).toString('hex');
-      const newHash = hashPassword(newPassword, newSalt);
-
-      db.prepare('UPDATE users SET password_hash = ?, salt = ? WHERE id = ?').run(newHash, newSalt, session.userId);
-      logAuditEvent(session.userId, session.username, 'CHANGE_PASSWORD', 'SECURITY', 'Updated administrator password', ipAddress);
+      const newHash = hashPasswordBcrypt(newPassword);
+      await execute('UPDATE users SET password_hash = ?, salt = ? WHERE id = ?', [newHash, '', session.userId]);
+      await logAuditEvent(session.userId, session.username, 'CHANGE_PASSWORD', 'SECURITY', 'Updated administrator password', ipAddress);
 
       return json(200, { success: true, message: 'Password updated successfully.' });
     }
@@ -227,47 +308,53 @@ export async function handleApiRequest(req, res, urlObj, body) {
 
     // GET /api/admin/dashboard
     if (pathname === '/api/admin/dashboard' && method === 'GET') {
-      const session = requireAuth();
+      const session = await requireAuth();
       if (!session) return;
 
-      const userStats = db.prepare(`
-        SELECT 
-          COUNT(*) as total,
-          SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active,
-          SUM(CASE WHEN created_at >= date('now', '-7 days') THEN 1 ELSE 0 END) as recent
-        FROM users
-      `).get();
+      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+        .toISOString()
+        .replace('T', ' ')
+        .slice(0, 19);
 
-      const contentStats = db.prepare(`
-        SELECT 
-          COUNT(*) as total,
-          SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END) as published,
-          SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END) as draft
-        FROM content_entries
-      `).get();
+      const userStats = await queryGet(
+        `SELECT 
+           COUNT(*) as total,
+           SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active,
+           SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as recent
+         FROM users`,
+        [sevenDaysAgo]
+      );
 
-      const messageStats = db.prepare(`
-        SELECT 
-          COUNT(*) as total,
-          SUM(CASE WHEN status = 'unread' THEN 1 ELSE 0 END) as unread,
-          SUM(CASE WHEN status = 'resolved' THEN 1 ELSE 0 END) as resolved
-        FROM contact_messages
-      `).get();
+      const contentStats = await queryGet(
+        `SELECT 
+           COUNT(*) as total,
+           SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END) as published,
+           SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END) as draft
+         FROM content_entries`
+      );
 
-      const testimonialStats = db.prepare(`
-        SELECT 
-          COUNT(*) as total,
-          SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
-          SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) as approved
-        FROM testimonials
-      `).get();
+      const messageStats = await queryGet(
+        `SELECT 
+           COUNT(*) as total,
+           SUM(CASE WHEN status = 'unread' THEN 1 ELSE 0 END) as unread,
+           SUM(CASE WHEN status = 'resolved' THEN 1 ELSE 0 END) as resolved
+         FROM contact_messages`
+      );
 
-      const recentActivities = db.prepare(`
-        SELECT id, username, action, module, details, created_at, ip_address
-        FROM audit_logs
-        ORDER BY created_at DESC
-        LIMIT 8
-      `).all();
+      const testimonialStats = await queryGet(
+        `SELECT 
+           COUNT(*) as total,
+           SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
+           SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) as approved
+         FROM testimonials`
+      );
+
+      const recentActivities = await queryAll(
+        `SELECT id, username, action, module, details, created_at, ip_address
+         FROM audit_logs
+         ORDER BY created_at DESC
+         LIMIT 8`
+      );
 
       return json(200, {
         success: true,
@@ -279,7 +366,7 @@ export async function handleApiRequest(req, res, urlObj, body) {
         },
         recentActivities,
         systemHealth: {
-          database: 'Connected (SQLite WAL)',
+          database: getDatabaseMode(),
           serverStatus: 'Operational',
           nodeVersion: process.version,
           uptimeSeconds: Math.floor(process.uptime()),
@@ -294,7 +381,7 @@ export async function handleApiRequest(req, res, urlObj, body) {
 
     // GET /api/admin/users
     if (pathname === '/api/admin/users' && method === 'GET') {
-      const session = requireAuth(['super_admin', 'admin']);
+      const session = await requireAuth(['super_admin', 'admin']);
       if (!session) return;
 
       const q = urlObj.searchParams.get('q') || '';
@@ -318,35 +405,55 @@ export async function handleApiRequest(req, res, urlObj, body) {
       }
       query += ' ORDER BY created_at DESC';
 
-      const users = db.prepare(query).all(...params);
+      const users = await queryAll(query, params);
       return json(200, { success: true, users });
     }
 
     // POST /api/admin/users
     if (pathname === '/api/admin/users' && method === 'POST') {
-      const session = requireAuth(['super_admin']);
+      const session = await requireAuth(['super_admin']);
       if (!session) return;
 
-      const { username, email, password, role, status, fullName } = body || {};
+      const raw = body || {};
+      const username = readTrimmedString(raw.username, 80);
+      const email = readTrimmedString(raw.email, 180);
+      const password = typeof raw.password === 'string' ? raw.password.trim() : '';
+      const role = raw.role ? String(raw.role).trim() : 'admin';
+      const status = raw.status ? String(raw.status).trim() : 'active';
+      const fullName = readOptionalString(raw.fullName, 120);
+
       if (!username || !email || !password) {
         return error(400, 'Username, email, and initial password are required.');
       }
+      if (!EMAIL_REGEX.test(email)) {
+        return error(400, 'Please provide a valid email address.');
+      }
+      if (password.length < 8 || password.length > 256) {
+        return error(400, 'Password must be between 8 and 256 characters long.');
+      }
+      if (!VALID_USER_ROLES.has(role)) {
+        return error(400, 'Invalid administrative role specified.');
+      }
+      if (!VALID_USER_STATUSES.has(status)) {
+        return error(400, 'Invalid account status specified.');
+      }
+      if (fullName === null) {
+        return error(400, 'Full name exceeds maximum length.');
+      }
 
-      const existing = db.prepare('SELECT id FROM users WHERE username = ? OR email = ?').get(username, email);
+      const existing = await queryGet('SELECT id FROM users WHERE username = ? OR email = ?', [username, email]);
       if (existing) {
         return error(400, 'Username or email already in use.');
       }
 
-      const salt = crypto.randomBytes(16).toString('hex');
-      const hash = hashPassword(password, salt);
+      const hash = hashPasswordBcrypt(password);
+      const result = await execute(
+        `INSERT INTO users (username, email, password_hash, salt, role, status, full_name)
+         VALUES (?, ?, ?, '', ?, ?, ?)`,
+        [username, email, hash, role, status, fullName]
+      );
 
-      const stmt = db.prepare(`
-        INSERT INTO users (username, email, password_hash, salt, role, status, full_name)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `);
-      const result = stmt.run(username, email, hash, salt, role || 'admin', status || 'active', fullName || '');
-
-      logAuditEvent(session.userId, session.username, 'CREATE_USER', 'USERS', `Created user ${username} (${role})`, ipAddress);
+      await logAuditEvent(session.userId, session.username, 'CREATE_USER', 'USERS', `Created user ${username} (${role})`, ipAddress);
       return json(201, { success: true, userId: result.lastInsertRowid, message: `User ${username} created.` });
     }
 
@@ -354,34 +461,56 @@ export async function handleApiRequest(req, res, urlObj, body) {
     const userMatch = pathname.match(/^\/api\/admin\/users\/(\d+)$/);
     if (userMatch && method === 'PUT') {
       const targetUserId = parseInt(userMatch[1], 10);
-      const session = requireAuth(['super_admin', 'admin']);
+      const session = await requireAuth(['super_admin', 'admin']);
       if (!session) return;
 
-      // Only super_admin can edit other super_admins or change roles to super_admin
-      const targetUser = db.prepare('SELECT * FROM users WHERE id = ?').get(targetUserId);
+      const targetUser = await queryGet('SELECT * FROM users WHERE id = ?', [targetUserId]);
       if (!targetUser) return error(404, 'User not found.');
 
       if (targetUser.role === 'super_admin' && session.role !== 'super_admin') {
         return error(403, 'Only a Super Admin can modify another Super Admin account.');
       }
 
-      const { email, role, status, fullName, password } = body || {};
+      const raw = body || {};
+      const nextEmail = raw.email !== undefined ? readTrimmedString(raw.email, 180) : targetUser.email;
+      const nextRole = raw.role !== undefined ? String(raw.role).trim() : targetUser.role;
+      const nextStatus = raw.status !== undefined ? String(raw.status).trim() : targetUser.status;
+      const nextFullName = raw.fullName !== undefined ? readOptionalString(raw.fullName, 120) : targetUser.full_name;
+
+      if (!nextEmail || !EMAIL_REGEX.test(nextEmail)) {
+        return error(400, 'Please provide a valid email address.');
+      }
+      if (!VALID_USER_ROLES.has(nextRole)) {
+        return error(400, 'Invalid administrative role specified.');
+      }
+      if (nextRole === 'super_admin' && session.role !== 'super_admin') {
+        return error(403, 'Only a Super Admin can assign the super_admin role.');
+      }
+      if (!VALID_USER_STATUSES.has(nextStatus)) {
+        return error(400, 'Invalid account status specified.');
+      }
+      if (nextFullName === null) {
+        return error(400, 'Full name exceeds maximum length.');
+      }
 
       let updateQuery = 'UPDATE users SET email = ?, role = ?, status = ?, full_name = ?';
-      const params = [email || targetUser.email, role || targetUser.role, status || targetUser.status, fullName || targetUser.full_name];
+      const params = [nextEmail, nextRole, nextStatus, nextFullName || ''];
 
-      if (password && password.trim().length >= 8) {
-        const newSalt = crypto.randomBytes(16).toString('hex');
-        const newHash = hashPassword(password.trim(), newSalt);
+      if (raw.password !== undefined && raw.password !== null && String(raw.password).trim() !== '') {
+        const trimmedPwd = String(raw.password).trim();
+        if (trimmedPwd.length < 8 || trimmedPwd.length > 256) {
+          return error(400, 'New password must be between 8 and 256 characters long.');
+        }
+        const newHash = hashPasswordBcrypt(trimmedPwd);
         updateQuery += ', password_hash = ?, salt = ?';
-        params.push(newHash, newSalt);
+        params.push(newHash, '');
       }
 
       updateQuery += ' WHERE id = ?';
       params.push(targetUserId);
 
-      db.prepare(updateQuery).run(...params);
-      logAuditEvent(session.userId, session.username, 'UPDATE_USER', 'USERS', `Modified user #${targetUserId} (${targetUser.username})`, ipAddress);
+      await execute(updateQuery, params);
+      await logAuditEvent(session.userId, session.username, 'UPDATE_USER', 'USERS', `Modified user #${targetUserId} (${targetUser.username})`, ipAddress);
 
       return json(200, { success: true, message: `User #${targetUserId} updated.` });
     }
@@ -389,18 +518,18 @@ export async function handleApiRequest(req, res, urlObj, body) {
     // DELETE /api/admin/users/:id
     if (userMatch && method === 'DELETE') {
       const targetUserId = parseInt(userMatch[1], 10);
-      const session = requireAuth(['super_admin']);
+      const session = await requireAuth(['super_admin']);
       if (!session) return;
 
       if (session.userId === targetUserId) {
         return error(400, 'Security constraint: Cannot delete your own active administrative account.');
       }
 
-      const targetUser = db.prepare('SELECT username FROM users WHERE id = ?').get(targetUserId);
+      const targetUser = await queryGet('SELECT username FROM users WHERE id = ?', [targetUserId]);
       if (!targetUser) return error(404, 'User not found.');
 
-      db.prepare('DELETE FROM users WHERE id = ?').run(targetUserId);
-      logAuditEvent(session.userId, session.username, 'DELETE_USER', 'USERS', `Deleted user account #${targetUserId} (${targetUser.username})`, ipAddress);
+      await execute('DELETE FROM users WHERE id = ?', [targetUserId]);
+      await logAuditEvent(session.userId, session.username, 'DELETE_USER', 'USERS', `Deleted user account #${targetUserId} (${targetUser.username})`, ipAddress);
 
       return json(200, { success: true, message: `User account #${targetUserId} deleted.` });
     }
@@ -411,7 +540,7 @@ export async function handleApiRequest(req, res, urlObj, body) {
 
     // GET /api/admin/content
     if (pathname === '/api/admin/content' && method === 'GET') {
-      const session = requireAuth(['super_admin', 'admin', 'content_manager']);
+      const session = await requireAuth(['super_admin', 'admin', 'content_manager']);
       if (!session) return;
 
       const q = urlObj.searchParams.get('q') || '';
@@ -440,28 +569,42 @@ export async function handleApiRequest(req, res, urlObj, body) {
       }
       query += ' ORDER BY c.updated_at DESC';
 
-      const content = db.prepare(query).all(...params);
+      const content = await queryAll(query, params);
       return json(200, { success: true, content });
     }
 
     // POST /api/admin/content
     if (pathname === '/api/admin/content' && method === 'POST') {
-      const session = requireAuth(['super_admin', 'admin', 'content_manager']);
+      const session = await requireAuth(['super_admin', 'admin', 'content_manager']);
       if (!session) return;
 
-      const { title, slug, category, excerpt, content, status, tags } = body || {};
+      const raw = body || {};
+      const title = readTrimmedString(raw.title, 250);
+      const category = readTrimmedString(raw.category, 80);
+      const content = readTrimmedString(raw.content, 50000);
+      const excerpt = readOptionalString(raw.excerpt, 1000);
+      const tags = readOptionalString(raw.tags, 500);
+      const status = raw.status !== undefined ? String(raw.status).trim() : 'draft';
+
       if (!title || !category || !content) {
         return error(400, 'Title, category, and content are required.');
       }
+      if (!VALID_CONTENT_STATUSES.has(status)) {
+        return error(400, 'Invalid content status specified.');
+      }
+      if (excerpt === null || tags === null) {
+        return error(400, 'Excerpt or tags field exceeds maximum length.');
+      }
 
-      const autoSlug = (slug || title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-      const stmt = db.prepare(`
-        INSERT INTO content_entries (title, slug, category, excerpt, content, status, tags, author_id)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `);
-      const result = stmt.run(title, autoSlug, category, excerpt || '', content, status || 'draft', tags || '', session.userId);
+      const slugSource = typeof raw.slug === 'string' && raw.slug.trim() ? raw.slug : title;
+      const autoSlug = slugSource.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || `entry-${Date.now()}`;
+      const result = await execute(
+        `INSERT INTO content_entries (title, slug, category, excerpt, content, status, tags, author_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [title, autoSlug, category, excerpt, content, status, tags, session.userId]
+      );
 
-      logAuditEvent(session.userId, session.username, 'CREATE_CONTENT', 'CONTENT', `Created article: "${title}"`, ipAddress);
+      await logAuditEvent(session.userId, session.username, 'CREATE_CONTENT', 'CONTENT', `Created article: "${title}"`, ipAddress);
       return json(201, { success: true, contentId: result.lastInsertRowid, message: 'Content created successfully.' });
     }
 
@@ -469,45 +612,66 @@ export async function handleApiRequest(req, res, urlObj, body) {
     const contentMatch = pathname.match(/^\/api\/admin\/content\/(\d+)$/);
     if (contentMatch && method === 'PUT') {
       const contentId = parseInt(contentMatch[1], 10);
-      const session = requireAuth(['super_admin', 'admin', 'content_manager']);
+      const session = await requireAuth(['super_admin', 'admin', 'content_manager']);
       if (!session) return;
 
-      const { title, slug, category, excerpt, content, status, tags } = body || {};
-      const stmt = db.prepare(`
-        UPDATE content_entries 
-        SET title = COALESCE(?, title),
-            slug = COALESCE(?, slug),
-            category = COALESCE(?, category),
-            excerpt = COALESCE(?, excerpt),
-            content = COALESCE(?, content),
-            status = COALESCE(?, status),
-            tags = COALESCE(?, tags),
-            updated_at = CURRENT_TIMESTAMP
-        WHERE id = ?
-      `);
-      stmt.run(
-        title ?? null, 
-        slug ?? null, 
-        category ?? null, 
-        excerpt ?? null, 
-        content ?? null, 
-        status ?? null, 
-        tags ?? null, 
-        contentId
+      const raw = body || {};
+      const status = raw.status !== undefined ? String(raw.status).trim() : null;
+      if (status !== null && !VALID_CONTENT_STATUSES.has(status)) {
+        return error(400, 'Invalid content status specified.');
+      }
+
+      const title = raw.title !== undefined ? readTrimmedString(raw.title, 250) : null;
+      const category = raw.category !== undefined ? readTrimmedString(raw.category, 80) : null;
+      const content = raw.content !== undefined ? readTrimmedString(raw.content, 50000) : null;
+      const slug = raw.slug !== undefined ? readOptionalString(raw.slug, 200) : null;
+      const excerpt = raw.excerpt !== undefined ? readOptionalString(raw.excerpt, 1000) : null;
+      const tags = raw.tags !== undefined ? readOptionalString(raw.tags, 500) : null;
+
+      if (
+        (raw.title !== undefined && title === null) ||
+        (raw.category !== undefined && category === null) ||
+        (raw.content !== undefined && content === null) ||
+        (raw.slug !== undefined && slug === null) ||
+        (raw.excerpt !== undefined && excerpt === null) ||
+        (raw.tags !== undefined && tags === null)
+      ) {
+        return error(400, 'Invalid or oversized content fields provided.');
+      }
+
+      const result = await execute(
+        `UPDATE content_entries 
+         SET title = COALESCE(?, title),
+             slug = COALESCE(?, slug),
+             category = COALESCE(?, category),
+             excerpt = COALESCE(?, excerpt),
+             content = COALESCE(?, content),
+             status = COALESCE(?, status),
+             tags = COALESCE(?, tags),
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?`,
+        [title, slug || null, category, excerpt, content, status, tags, contentId]
       );
 
-      logAuditEvent(session.userId, session.username, 'UPDATE_CONTENT', 'CONTENT', `Updated article #${contentId}`, ipAddress);
+      if (result.changes === 0) {
+        return error(404, 'Content entry not found.');
+      }
+
+      await logAuditEvent(session.userId, session.username, 'UPDATE_CONTENT', 'CONTENT', `Updated article #${contentId}`, ipAddress);
       return json(200, { success: true, message: 'Content updated successfully.' });
     }
 
     // DELETE /api/admin/content/:id
     if (contentMatch && method === 'DELETE') {
       const contentId = parseInt(contentMatch[1], 10);
-      const session = requireAuth(['super_admin', 'admin', 'content_manager']);
+      const session = await requireAuth(['super_admin', 'admin', 'content_manager']);
       if (!session) return;
 
-      db.prepare('DELETE FROM content_entries WHERE id = ?').run(contentId);
-      logAuditEvent(session.userId, session.username, 'DELETE_CONTENT', 'CONTENT', `Deleted article #${contentId}`, ipAddress);
+      const result = await execute('DELETE FROM content_entries WHERE id = ?', [contentId]);
+      if (result.changes === 0) {
+        return error(404, 'Content entry not found.');
+      }
+      await logAuditEvent(session.userId, session.username, 'DELETE_CONTENT', 'CONTENT', `Deleted article #${contentId}`, ipAddress);
       return json(200, { success: true, message: 'Content deleted.' });
     }
 
@@ -517,7 +681,7 @@ export async function handleApiRequest(req, res, urlObj, body) {
 
     // GET /api/admin/messages
     if (pathname === '/api/admin/messages' && method === 'GET') {
-      const session = requireAuth(['super_admin', 'admin', 'support_manager']);
+      const session = await requireAuth(['super_admin', 'admin', 'support_manager']);
       if (!session) return;
 
       const status = urlObj.searchParams.get('status') || '';
@@ -536,7 +700,7 @@ export async function handleApiRequest(req, res, urlObj, body) {
       }
       query += ' ORDER BY created_at DESC';
 
-      const messages = db.prepare(query).all(...params);
+      const messages = await queryAll(query, params);
       return json(200, { success: true, messages });
     }
 
@@ -544,25 +708,43 @@ export async function handleApiRequest(req, res, urlObj, body) {
     const messageMatch = pathname.match(/^\/api\/admin\/messages\/(\d+)$/);
     if (messageMatch && method === 'PUT') {
       const msgId = parseInt(messageMatch[1], 10);
-      const session = requireAuth(['super_admin', 'admin', 'support_manager']);
+      const session = await requireAuth(['super_admin', 'admin', 'support_manager']);
       if (!session) return;
 
-      const { status, notes } = body || {};
-      db.prepare('UPDATE contact_messages SET status = COALESCE(?, status), notes = COALESCE(?, notes) WHERE id = ?')
-        .run(status ?? null, notes ?? null, msgId);
+      const raw = body || {};
+      const status = raw.status !== undefined ? String(raw.status).trim() : null;
+      if (status !== null && !VALID_MESSAGE_STATUSES.has(status)) {
+        return error(400, 'Invalid inquiry status specified.');
+      }
+      const notes = raw.notes !== undefined ? readOptionalString(raw.notes, 5000) : null;
+      if (raw.notes !== undefined && notes === null) {
+        return error(400, 'Inquiry notes must be a string within 5000 characters.');
+      }
 
-      logAuditEvent(session.userId, session.username, 'UPDATE_MESSAGE', 'SUPPORT', `Updated inquiry #${msgId} to [${status}]`, ipAddress);
+      const result = await execute(
+        'UPDATE contact_messages SET status = COALESCE(?, status), notes = COALESCE(?, notes) WHERE id = ?',
+        [status, notes, msgId]
+      );
+      if (result.changes === 0) {
+        return error(404, 'Message not found.');
+      }
+
+      const auditDetail = status ? `Updated inquiry #${msgId} to [${status}]` : `Updated notes on inquiry #${msgId}`;
+      await logAuditEvent(session.userId, session.username, 'UPDATE_MESSAGE', 'SUPPORT', auditDetail, ipAddress);
       return json(200, { success: true, message: 'Message updated.' });
     }
 
     // DELETE /api/admin/messages/:id
     if (messageMatch && method === 'DELETE') {
       const msgId = parseInt(messageMatch[1], 10);
-      const session = requireAuth(['super_admin', 'admin', 'support_manager']);
+      const session = await requireAuth(['super_admin', 'admin', 'support_manager']);
       if (!session) return;
 
-      db.prepare('DELETE FROM contact_messages WHERE id = ?').run(msgId);
-      logAuditEvent(session.userId, session.username, 'DELETE_MESSAGE', 'SUPPORT', `Deleted inquiry #${msgId}`, ipAddress);
+      const result = await execute('DELETE FROM contact_messages WHERE id = ?', [msgId]);
+      if (result.changes === 0) {
+        return error(404, 'Message not found.');
+      }
+      await logAuditEvent(session.userId, session.username, 'DELETE_MESSAGE', 'SUPPORT', `Deleted inquiry #${msgId}`, ipAddress);
       return json(200, { success: true, message: 'Message deleted.' });
     }
 
@@ -572,10 +754,10 @@ export async function handleApiRequest(req, res, urlObj, body) {
 
     // GET /api/admin/testimonials
     if (pathname === '/api/admin/testimonials' && method === 'GET') {
-      const session = requireAuth(['super_admin', 'admin', 'support_manager', 'content_manager']);
+      const session = await requireAuth(['super_admin', 'admin', 'support_manager', 'content_manager']);
       if (!session) return;
 
-      const testimonials = db.prepare('SELECT * FROM testimonials ORDER BY created_at DESC').all();
+      const testimonials = await queryAll('SELECT * FROM testimonials ORDER BY created_at DESC');
       return json(200, { success: true, testimonials });
     }
 
@@ -583,25 +765,38 @@ export async function handleApiRequest(req, res, urlObj, body) {
     const testimonialMatch = pathname.match(/^\/api\/admin\/testimonials\/(\d+)$/);
     if (testimonialMatch && method === 'PUT') {
       const testId = parseInt(testimonialMatch[1], 10);
-      const session = requireAuth(['super_admin', 'admin', 'support_manager', 'content_manager']);
+      const session = await requireAuth(['super_admin', 'admin', 'support_manager', 'content_manager']);
       if (!session) return;
 
-      const { status, isPublished } = body || {};
-      db.prepare('UPDATE testimonials SET status = COALESCE(?, status), is_published = COALESCE(?, is_published) WHERE id = ?')
-        .run(status ?? null, isPublished !== undefined ? (isPublished ? 1 : 0) : null, testId);
+      const raw = body || {};
+      const status = raw.status !== undefined ? String(raw.status).trim() : null;
+      if (status !== null && !VALID_TESTIMONIAL_STATUSES.has(status)) {
+        return error(400, 'Invalid testimonial moderation status specified.');
+      }
 
-      logAuditEvent(session.userId, session.username, 'MODERATE_TESTIMONIAL', 'TESTIMONIALS', `Updated testimonial #${testId} to [${status}]`, ipAddress);
+      const result = await execute(
+        'UPDATE testimonials SET status = COALESCE(?, status), is_published = COALESCE(?, is_published) WHERE id = ?',
+        [status, raw.isPublished !== undefined ? (raw.isPublished ? 1 : 0) : null, testId]
+      );
+      if (result.changes === 0) {
+        return error(404, 'Testimonial not found.');
+      }
+
+      await logAuditEvent(session.userId, session.username, 'MODERATE_TESTIMONIAL', 'TESTIMONIALS', `Updated testimonial #${testId} to [${status || 'unchanged'}]`, ipAddress);
       return json(200, { success: true, message: 'Testimonial status updated.' });
     }
 
     // DELETE /api/admin/testimonials/:id
     if (testimonialMatch && method === 'DELETE') {
       const testId = parseInt(testimonialMatch[1], 10);
-      const session = requireAuth(['super_admin', 'admin', 'support_manager']);
+      const session = await requireAuth(['super_admin', 'admin', 'support_manager']);
       if (!session) return;
 
-      db.prepare('DELETE FROM testimonials WHERE id = ?').run(testId);
-      logAuditEvent(session.userId, session.username, 'DELETE_TESTIMONIAL', 'TESTIMONIALS', `Deleted testimonial #${testId}`, ipAddress);
+      const result = await execute('DELETE FROM testimonials WHERE id = ?', [testId]);
+      if (result.changes === 0) {
+        return error(404, 'Testimonial not found.');
+      }
+      await logAuditEvent(session.userId, session.username, 'DELETE_TESTIMONIAL', 'TESTIMONIALS', `Deleted testimonial #${testId}`, ipAddress);
       return json(200, { success: true, message: 'Testimonial deleted.' });
     }
 
@@ -611,30 +806,47 @@ export async function handleApiRequest(req, res, urlObj, body) {
 
     // GET /api/admin/settings
     if (pathname === '/api/admin/settings' && method === 'GET') {
-      const session = requireAuth(['super_admin', 'admin']);
+      const session = await requireAuth(['super_admin', 'admin']);
       if (!session) return;
 
-      const settings = db.prepare('SELECT * FROM system_settings ORDER BY category, key').all();
+      const settings = await queryAll('SELECT * FROM system_settings ORDER BY category, key');
       return json(200, { success: true, settings });
     }
 
     // PUT /api/admin/settings
     if (pathname === '/api/admin/settings' && method === 'PUT') {
-      const session = requireAuth(['super_admin', 'admin']);
+      const session = await requireAuth(['super_admin', 'admin']);
       if (!session) return;
 
-      const settingsUpdates = body || {};
-      const updateStmt = db.prepare(`
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return error(400, 'Invalid settings payload.');
+      }
+
+      const entries = Object.entries(body);
+      if (entries.length === 0) {
+        return error(400, 'No settings fields supplied.');
+      }
+
+      for (const [k, v] of entries) {
+        if (!/^[a-zA-Z0-9_]{1,100}$/.test(k)) {
+          return error(400, `Invalid setting key format: ${k}`);
+        }
+        if (v !== null && v !== undefined && String(v).length > 2000) {
+          return error(400, `Setting value exceeds maximum length for key: ${k}`);
+        }
+      }
+
+      const upsertSql = `
         INSERT INTO system_settings (key, value, updated_at) 
         VALUES (?, ?, CURRENT_TIMESTAMP)
         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP
-      `);
+      `;
 
-      for (const [k, v] of Object.entries(settingsUpdates)) {
-        updateStmt.run(k, String(v));
+      for (const [k, v] of entries) {
+        await execute(upsertSql, [k, v === null || v === undefined ? '' : String(v)]);
       }
 
-      logAuditEvent(session.userId, session.username, 'UPDATE_SETTINGS', 'SYSTEM', `Updated ${Object.keys(settingsUpdates).length} settings`, ipAddress);
+      await logAuditEvent(session.userId, session.username, 'UPDATE_SETTINGS', 'SYSTEM', `Updated ${entries.length} settings`, ipAddress);
       return json(200, { success: true, message: 'Settings saved successfully.' });
     }
 
@@ -644,7 +856,7 @@ export async function handleApiRequest(req, res, urlObj, body) {
 
     // GET /api/admin/audit-logs
     if (pathname === '/api/admin/audit-logs' && method === 'GET') {
-      const session = requireAuth(['super_admin', 'admin']);
+      const session = await requireAuth(['super_admin', 'admin']);
       if (!session) return;
 
       const module = urlObj.searchParams.get('module') || '';
@@ -657,22 +869,24 @@ export async function handleApiRequest(req, res, urlObj, body) {
       }
       query += ' ORDER BY created_at DESC LIMIT 100';
 
-      const logs = db.prepare(query).all(...params);
+      const logs = await queryAll(query, params);
       return json(200, { success: true, logs });
     }
 
     // GET /api/admin/active-sessions
     if (pathname === '/api/admin/active-sessions' && method === 'GET') {
-      const session = requireAuth(['super_admin']);
+      const session = await requireAuth(['super_admin']);
       if (!session) return;
 
-      const sessions = db.prepare(`
-        SELECT s.id, s.role, s.created_at, s.expires_at, s.user_agent, s.ip_address, u.username, u.full_name
-        FROM sessions s
-        JOIN users u ON s.user_id = u.id
-        WHERE s.expires_at > CURRENT_TIMESTAMP
-        ORDER BY s.created_at DESC
-      `).all();
+      const now = new Date().toISOString();
+      const sessions = await queryAll(
+        `SELECT s.id, s.role, s.created_at, s.expires_at, s.user_agent, s.ip_address, u.username, u.full_name
+         FROM sessions s
+         JOIN users u ON s.user_id = u.id
+         WHERE s.expires_at > ?
+         ORDER BY s.created_at DESC`,
+        [now]
+      );
 
       return json(200, { success: true, sessions });
     }
@@ -681,224 +895,24 @@ export async function handleApiRequest(req, res, urlObj, body) {
     const sessionMatch = pathname.match(/^\/api\/admin\/active-sessions\/([a-zA-Z0-9_-]+)$/);
     if (sessionMatch && method === 'DELETE') {
       const targetSessionId = sessionMatch[1];
-      const session = requireAuth(['super_admin']);
+      const session = await requireAuth(['super_admin']);
       if (!session) return;
 
-      db.prepare('DELETE FROM sessions WHERE id = ?').run(targetSessionId);
-      logAuditEvent(session.userId, session.username, 'REVOKE_SESSION', 'SECURITY', `Revoked active session ${targetSessionId}`, ipAddress);
+      const result = await execute('DELETE FROM sessions WHERE id = ?', [targetSessionId]);
+      if (result.changes === 0) {
+        return error(404, 'Session not found.');
+      }
+      await logAuditEvent(session.userId, session.username, 'REVOKE_SESSION', 'SECURITY', `Revoked active session ${targetSessionId}`, ipAddress);
       return json(200, { success: true, message: 'Session revoked.' });
     }
 
     // GET /api/admin/login-history
     if (pathname === '/api/admin/login-history' && method === 'GET') {
-      const session = requireAuth(['super_admin', 'admin']);
+      const session = await requireAuth(['super_admin', 'admin']);
       if (!session) return;
 
-      const attempts = db.prepare('SELECT * FROM login_attempts ORDER BY attempted_at DESC LIMIT 50').all();
+      const attempts = await queryAll('SELECT * FROM login_attempts ORDER BY attempted_at DESC LIMIT 50');
       return json(200, { success: true, attempts });
-    }
-
-    // =======================================================================
-    // 9. AUDIO TRACKS MANAGEMENT
-    // =======================================================================
-
-    // GET /api/admin/tracks - List all tracks for management
-    if (pathname === '/api/admin/tracks' && method === 'GET') {
-      const session = requireAuth(['super_admin', 'admin', 'content_manager']);
-      if (!session) return;
-
-      const tracks = db.prepare('SELECT * FROM audio_tracks ORDER BY order_index ASC, created_at ASC').all();
-      return json(200, { success: true, tracks });
-    }
-
-    // POST /api/admin/tracks/upload - Upload authorized audio or artwork file
-    if (pathname === '/api/admin/tracks/upload' && method === 'POST') {
-      const session = requireAuth(['super_admin', 'admin', 'content_manager']);
-      if (!session) return;
-
-      const { filename, type, data } = body || {};
-      if (!filename || !type || !data) {
-        return error(400, 'Filename, type, and base64 data are required.');
-      }
-
-      if (!['audio', 'artwork'].includes(type)) {
-        return error(400, 'Invalid upload type. Must be "audio" or "artwork".');
-      }
-
-      // Sanitize filename
-      const cleanName = path.basename(filename).replace(/[^a-zA-Z0-9._-]/g, '_');
-      const ext = path.extname(cleanName).toLowerCase();
-
-      const allowedAudio = ['.mp3', '.wav', '.ogg', '.m4a', '.flac'];
-      const allowedArtwork = ['.png', '.jpg', '.jpeg', '.webp', '.svg'];
-
-      if (type === 'audio' && !allowedAudio.includes(ext)) {
-        return error(400, `Unsupported audio extension. Allowed: ${allowedAudio.join(', ')}`);
-      }
-      if (type === 'artwork' && !allowedArtwork.includes(ext)) {
-        return error(400, `Unsupported image extension. Allowed: ${allowedArtwork.join(', ')}`);
-      }
-
-      const targetSubdir = type === 'audio' ? 'public/audio' : 'public/assets/artwork';
-      const targetDir = path.resolve(targetSubdir);
-      if (!fs.existsSync(targetDir)) {
-        fs.mkdirSync(targetDir, { recursive: true });
-      }
-
-      const targetPath = path.join(targetDir, cleanName);
-      const buffer = Buffer.from(data, 'base64');
-      fs.writeFileSync(targetPath, buffer);
-
-      // Also copy to dist/ if dist exists so production server serves immediately
-      const distSubdir = type === 'audio' ? 'dist/audio' : 'dist/assets/artwork';
-      const distDir = path.resolve(distSubdir);
-      if (fs.existsSync(path.resolve('dist'))) {
-        if (!fs.existsSync(distDir)) fs.mkdirSync(distDir, { recursive: true });
-        fs.writeFileSync(path.join(distDir, cleanName), buffer);
-      }
-
-      const publicUrl = type === 'audio' ? `/audio/${cleanName}` : `/assets/artwork/${cleanName}`;
-      logAuditEvent(session.userId, session.username, 'UPLOAD_MEDIA', 'AUDIO', `Uploaded ${type}: ${cleanName}`, ipAddress);
-
-      return json(200, { success: true, url: publicUrl, filename: cleanName });
-    }
-
-    // POST /api/admin/tracks - Create track
-    if (pathname === '/api/admin/tracks' && method === 'POST') {
-      const session = requireAuth(['super_admin', 'admin', 'content_manager']);
-      if (!session) return;
-
-      const {
-        title, artist, duration, durationSeconds, frequency,
-        category, description, artworkUrl, audioUrl, officialLink,
-        embedUrl, isFeatured, isPublished, orderIndex
-      } = body || {};
-
-      if (!title || !artist || !duration) {
-        return error(400, 'Title, artist, and duration are required.');
-      }
-
-      const id = body.id || `track-${Date.now()}`;
-      
-      let secs = durationSeconds;
-      if (!secs && duration) {
-        const parts = duration.split(':').map(Number);
-        if (parts.length === 3) secs = parts[0] * 3600 + parts[1] * 60 + parts[2];
-        else if (parts.length === 2) secs = parts[0] * 60 + parts[1];
-        else secs = 300;
-      }
-
-      const stmt = db.prepare(`
-        INSERT INTO audio_tracks (
-          id, title, artist, duration, duration_seconds, frequency,
-          category, description, artwork_url, audio_url, official_link,
-          embed_url, is_featured, is_published, order_index
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `);
-
-      stmt.run(
-        id,
-        title,
-        artist,
-        duration,
-        secs || 300,
-        frequency ? parseInt(frequency, 10) : null,
-        category || 'Solfeggio Frequencies',
-        description || null,
-        artworkUrl || null,
-        audioUrl || null,
-        officialLink || null,
-        embedUrl || null,
-        isFeatured ? 1 : 0,
-        isPublished !== undefined ? (isPublished ? 1 : 0) : 1,
-        orderIndex !== undefined ? parseInt(orderIndex, 10) : 0
-      );
-
-      logAuditEvent(session.userId, session.username, 'CREATE_TRACK', 'AUDIO', `Created track: ${title} (${id})`, ipAddress);
-      return json(201, { success: true, trackId: id, message: 'Track created successfully.' });
-    }
-
-    // PUT /api/admin/tracks/:id - Update track
-    const trackMatch = pathname.match(/^\/api\/admin\/tracks\/([a-zA-Z0-9_-]+)$/);
-    if (trackMatch && method === 'PUT') {
-      const trackId = trackMatch[1];
-      const session = requireAuth(['super_admin', 'admin', 'content_manager']);
-      if (!session) return;
-
-      const existing = db.prepare('SELECT * FROM audio_tracks WHERE id = ?').get(trackId);
-      if (!existing) {
-        return error(404, 'Track not found.');
-      }
-
-      const {
-        title, artist, duration, durationSeconds, frequency,
-        category, description, artworkUrl, audioUrl, officialLink,
-        embedUrl, isFeatured, isPublished, orderIndex
-      } = body || {};
-
-      let secs = durationSeconds !== undefined ? durationSeconds : existing.duration_seconds;
-      if (duration && duration !== existing.duration && durationSeconds === undefined) {
-        const parts = duration.split(':').map(Number);
-        if (parts.length === 3) secs = parts[0] * 3600 + parts[1] * 60 + parts[2];
-        else if (parts.length === 2) secs = parts[0] * 60 + parts[1];
-      }
-
-      const stmt = db.prepare(`
-        UPDATE audio_tracks SET
-          title = COALESCE(?, title),
-          artist = COALESCE(?, artist),
-          duration = COALESCE(?, duration),
-          duration_seconds = COALESCE(?, duration_seconds),
-          frequency = ?,
-          category = COALESCE(?, category),
-          description = ?,
-          artwork_url = ?,
-          audio_url = ?,
-          official_link = ?,
-          embed_url = ?,
-          is_featured = COALESCE(?, is_featured),
-          is_published = COALESCE(?, is_published),
-          order_index = COALESCE(?, order_index),
-          updated_at = CURRENT_TIMESTAMP
-        WHERE id = ?
-      `);
-
-      stmt.run(
-        title ?? null,
-        artist ?? null,
-        duration ?? null,
-        secs ?? null,
-        frequency !== undefined ? (frequency ? parseInt(frequency, 10) : null) : existing.frequency,
-        category ?? null,
-        description !== undefined ? description : existing.description,
-        artworkUrl !== undefined ? artworkUrl : existing.artwork_url,
-        audioUrl !== undefined ? audioUrl : existing.audio_url,
-        officialLink !== undefined ? officialLink : existing.official_link,
-        embedUrl !== undefined ? embedUrl : existing.embed_url,
-        isFeatured !== undefined ? (isFeatured ? 1 : 0) : null,
-        isPublished !== undefined ? (isPublished ? 1 : 0) : null,
-        orderIndex !== undefined ? parseInt(orderIndex, 10) : null,
-        trackId
-      );
-
-      logAuditEvent(session.userId, session.username, 'UPDATE_TRACK', 'AUDIO', `Updated track: ${existing.title} (${trackId})`, ipAddress);
-      return json(200, { success: true, message: 'Track updated successfully.' });
-    }
-
-    // DELETE /api/admin/tracks/:id - Delete track
-    if (trackMatch && method === 'DELETE') {
-      const trackId = trackMatch[1];
-      const session = requireAuth(['super_admin', 'admin', 'content_manager']);
-      if (!session) return;
-
-      const existing = db.prepare('SELECT * FROM audio_tracks WHERE id = ?').get(trackId);
-      if (!existing) {
-        return error(404, 'Track not found.');
-      }
-
-      db.prepare('DELETE FROM audio_tracks WHERE id = ?').run(trackId);
-      logAuditEvent(session.userId, session.username, 'DELETE_TRACK', 'AUDIO', `Deleted track: ${existing.title} (${trackId})`, ipAddress);
-      return json(200, { success: true, message: 'Track deleted successfully.' });
     }
 
     // =======================================================================
@@ -907,28 +921,28 @@ export async function handleApiRequest(req, res, urlObj, body) {
 
     // GET /api/admin/analytics
     if (pathname === '/api/admin/analytics' && method === 'GET') {
-      const session = requireAuth(['super_admin', 'admin']);
+      const session = await requireAuth(['super_admin', 'admin']);
       if (!session) return;
 
-      const messagesByService = db.prepare(`
-        SELECT service, COUNT(*) as count 
-        FROM contact_messages 
-        GROUP BY service 
-        ORDER BY count DESC
-      `).all();
+      const messagesByService = await queryAll(
+        `SELECT service, COUNT(*) as count 
+         FROM contact_messages 
+         GROUP BY service 
+         ORDER BY count DESC`
+      );
 
-      const messagesByStatus = db.prepare(`
-        SELECT status, COUNT(*) as count 
-        FROM contact_messages 
-        GROUP BY status
-      `).all();
+      const messagesByStatus = await queryAll(
+        `SELECT status, COUNT(*) as count 
+         FROM contact_messages 
+         GROUP BY status`
+      );
 
-      const auditByModule = db.prepare(`
-        SELECT module, COUNT(*) as count 
-        FROM audit_logs 
-        GROUP BY module 
-        ORDER BY count DESC
-      `).all();
+      const auditByModule = await queryAll(
+        `SELECT module, COUNT(*) as count 
+         FROM audit_logs 
+         GROUP BY module 
+         ORDER BY count DESC`
+      );
 
       return json(200, {
         success: true,
@@ -942,9 +956,18 @@ export async function handleApiRequest(req, res, urlObj, body) {
 
     // Fallthrough 404 for unknown /api route
     return error(404, `API endpoint not found: ${method} ${pathname}`);
-
   } catch (err) {
-    console.error('Unhandled API Exception:', err);
-    return error(500, `Internal Server Error: ${err.message}`);
+    if (isSchemaMissingError(err)) {
+      return error(
+        503,
+        'Database schema is not initialized. Run controlled database migration/initialization before serving requests.',
+        { code: 'DB_NOT_INITIALIZED' }
+      );
+    }
+    if (typeof err?.message === 'string' && /UNIQUE constraint failed/i.test(err.message)) {
+      return error(409, 'A record with that unique value already exists.');
+    }
+    console.error('Unhandled API Exception:', err?.message || 'Unknown error');
+    return error(500, 'Internal Server Error.');
   }
 }

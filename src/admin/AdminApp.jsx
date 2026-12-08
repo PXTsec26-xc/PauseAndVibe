@@ -3,7 +3,6 @@ import AdminLogin from './AdminLogin.jsx';
 import DashboardView from './modules/DashboardView.jsx';
 import UsersView from './modules/UsersView.jsx';
 import ContentView from './modules/ContentView.jsx';
-import TracksView from './modules/TracksView.jsx';
 import WebsiteView from './modules/WebsiteView.jsx';
 import MessagesView from './modules/MessagesView.jsx';
 import TestimonialsView from './modules/TestimonialsView.jsx';
@@ -110,7 +109,6 @@ export default function AdminApp() {
     { id: 'messages', label: 'Inquiries & Messages', icon: '✉️', roles: ['super_admin', 'admin', 'support_manager'] },
     { id: 'testimonials', label: 'Community Stories', icon: '💬', roles: ['super_admin', 'admin', 'content_manager', 'support_manager'] },
     { id: 'content', label: 'Sanctuary Articles', icon: '📝', roles: ['super_admin', 'admin', 'content_manager'] },
-    { id: 'tracks', label: 'Audio Library', icon: '🎵', roles: ['super_admin', 'admin', 'content_manager'] },
     { id: 'website', label: 'Website & Concierge', icon: '🌐', roles: ['super_admin', 'admin'] },
     { id: 'users', label: 'Team & Access', icon: '👥', roles: ['super_admin', 'admin'] },
     { id: 'analytics', label: 'Studio Analytics', icon: '📈', roles: ['super_admin', 'admin'] },
@@ -221,29 +219,27 @@ export default function AdminApp() {
               token={token} 
               currentUser={currentUser} 
               onNavigate={(mod) => setActiveModule(mod)}
+              showToast={showToast}
               onShowToast={showToast}
             />
           )}
           {activeModule === 'messages' && (
-            <MessagesView token={token} onShowToast={showToast} />
+            <MessagesView token={token} showToast={showToast} onShowToast={showToast} />
           )}
           {activeModule === 'testimonials' && (
-            <TestimonialsView token={token} onShowToast={showToast} />
+            <TestimonialsView token={token} showToast={showToast} onShowToast={showToast} />
           )}
           {activeModule === 'content' && (
-            <ContentView token={token} onShowToast={showToast} />
-          )}
-          {activeModule === 'tracks' && (
-            <TracksView token={token} onShowToast={showToast} />
+            <ContentView token={token} showToast={showToast} onShowToast={showToast} />
           )}
           {activeModule === 'website' && (
-            <WebsiteView token={token} onShowToast={showToast} />
+            <WebsiteView token={token} showToast={showToast} onShowToast={showToast} />
           )}
           {activeModule === 'users' && (
-            <UsersView token={token} currentUser={currentUser} onShowToast={showToast} />
+            <UsersView token={token} currentUser={currentUser} showToast={showToast} onShowToast={showToast} />
           )}
           {activeModule === 'analytics' && (
-            <AnalyticsView token={token} onShowToast={showToast} />
+            <AnalyticsView token={token} showToast={showToast} onShowToast={showToast} />
           )}
           {activeModule === 'security' && (
             <SecurityView 

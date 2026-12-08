@@ -4,19 +4,22 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Pause & Vibe - Holistic Healing Studio, Somatic 3D Anatomy & Sound Healing Sanctuary",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "node ./node_modules/vite/bin/vite.js",
     "build": "node ./node_modules/vite/bin/vite.js build",
     "preview": "node ./node_modules/vite/bin/vite.js preview",
     "start": "node server/index.js",
-    "test": "node scripts/test-sound-library.cjs && node scripts/final-verification-audit.cjs && node scripts/test-isolated-auth.cjs",
-    "test:sound": "node scripts/test-sound-library.cjs",
+    "test": "node scripts/final-verification-audit.cjs && node scripts/test-isolated-auth.cjs",
     "test:audit": "node scripts/final-verification-audit.cjs",
     "test:auth": "node scripts/test-isolated-auth.cjs",
     "rotate-admin": "node scripts/rotate-admin-password.cjs",
     "recover-admin": "node scripts/recover-admin-password.cjs"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "bcryptjs": "^3.0.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

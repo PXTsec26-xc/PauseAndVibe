@@ -8,7 +8,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { DatabaseSync } = require('node:sqlite');
 
-const dbPath = path.resolve('data/pause_and_vibe.db');
+const dbPath = path.resolve(process.env.DB_PATH || 'data/pause_and_vibe.db');
 
 async function runTestSuite() {
   console.log('================================================================');
@@ -17,7 +17,8 @@ async function runTestSuite() {
 
   // Load backend api
   const { handleApiRequest } = await import('../server/api.js');
-  const { db } = await import('../server/db.js');
+  const { queryGet, ensureDbInitialized } = await import('../server/db.js');
+  await ensureDbInitialized({ allowExplicitInit: true, allowExplicitSeed: true });
 
   let passed = 0;
   let total = 0;
@@ -108,8 +109,9 @@ async function runTestSuite() {
   assert('POST /api/auth/login with wrong password', badLogin.status === 401, 'Correctly rejected invalid credentials');
 
   // Login as admin
-  // Check what admin password currently exists in database
-  const adminUser = db.prepare("SELECT username, password_hash, salt FROM users WHERE username = 'admin'").get();
+  // Check what admin account metadata exists in database
+  const adminUser = await queryGet("SELECT username, role, status FROM users WHERE username = 'admin'");
+  assert('Admin registry record present', !!adminUser && adminUser.status === 'active', 'Verified admin row via async adapter');
   // We can authenticate content_editor or concierge_support to test valid login
   const contentLogin = await makeRequest('POST', '/api/auth/login', { username: 'content_editor', password: 'Content@Vibe2026!' });
   assert('POST /api/auth/login for content_editor', contentLogin.status === 200 && !!contentLogin.body.token, 'Issued valid Bearer session token');
