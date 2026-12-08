@@ -42,9 +42,8 @@ const SERVICES_DATA = {
       { title: 'Sound Bath Journeys', desc: 'Full-body acoustic immersion lying down comfortably while resonant frequencies wash over the senses.' },
       { title: 'Singing Bowl Frequencies', desc: 'Utilizing precise crystal and bronze bowl vibrations (including 432 Hz and 528 Hz harmonics).' },
       { title: 'Nervous System Soothing', desc: 'Acoustic pacing designed to guide active beta brainwaves into calm alpha and restorative theta states.' },
-      { title: 'Sound Healing Library', desc: 'Continuous access to our curated audio sessions for daily home meditation practice.' }
+      { title: 'Guided Vibrational Alignment', desc: 'In-studio harmonic toning and mindful listening sessions supporting inner poise and contemplative resonance.' }
     ],
-    hasAudioLink: true,
     details: 'Sound therapy harnesses acoustic resonance and overtone harmonics to promote deep physical relaxation, mental stillness, and stress release. Frequencies are offered within an experiential relaxation context and are not presented as medical cures.'
   },
   'meditation': {
@@ -171,19 +170,6 @@ export default function ServicesPage() {
             <section className="service-embedded-tool">
               <ChakraExplorer />
             </section>
-          )}
-
-          {/* Link to Sound Library if Sound Healing */}
-          {activeService.hasAudioLink && (
-            <div className="service-sound-cta-banner">
-              <div className="sound-cta-text">
-                <h3>Experience Our Frequencies Online</h3>
-                <p>Listen to our singing bowls and meditative audio tracks in the interactive sound library.</p>
-              </div>
-              <Link to="/explore/sound-library" className="btn-primary">
-                Open Sound Library &rarr;
-              </Link>
-            </div>
           )}
 
           {/* Booking CTA for this service */}

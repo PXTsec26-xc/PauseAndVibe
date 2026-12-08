@@ -133,23 +133,6 @@ export default function Sections() {
         </div>
       </section>
 
-      {/* Sound Healing Preview Banner */}
-      <section className="content-section">
-        <div className="section-inner sound-preview-banner">
-          <div className="sound-preview-content">
-            <span className="section-eyebrow">ONLINE ACOUSTIC EXPERIENCE</span>
-            <h3>Explore Our Sound Healing Library</h3>
-            <p>
-              Immerse yourself in authentic crystal singing bowl frequencies (432 Hz, 528 Hz) 
-              with real-time audio playback, interactive controls, and soothing overtones.
-            </p>
-            <Link to="/explore/sound-library" className="btn-primary">
-              Launch Sound Library &rarr;
-            </Link>
-          </div>
-        </div>
-      </section>
-
       {/* Authentic Testimonials Preview */}
       <section id="testimonials" className="content-section">
         <div className="section-inner">

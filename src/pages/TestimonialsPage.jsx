@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from '../router/Router.jsx';
 import './TestimonialsPage.css';
 
@@ -14,8 +14,11 @@ const AUTHENTIC_TESTIMONIALS = [
 ];
 
 export default function TestimonialsPage() {
+  const [testimonials, setTestimonials] = useState(AUTHENTIC_TESTIMONIALS);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [submissionSuccess, setSubmissionSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     serviceExperienced: 'Sound Healing & Acoustic Therapy',
@@ -23,24 +26,41 @@ export default function TestimonialsPage() {
     consent: false
   });
 
-  const currentTestimonial = AUTHENTIC_TESTIMONIALS[currentIndex];
+  useEffect(() => {
+    let active = true;
+    fetch('/api/public/testimonials')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.success && Array.isArray(data.testimonials) && data.testimonials.length > 0) {
+          setTestimonials(data.testimonials);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const currentTestimonial = testimonials[currentIndex] || AUTHENTIC_TESTIMONIALS[0];
 
   const handlePrev = () => {
-    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : AUTHENTIC_TESTIMONIALS.length - 1));
+    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : testimonials.length - 1));
   };
 
   const handleNext = () => {
-    setCurrentIndex((prev) => (prev < AUTHENTIC_TESTIMONIALS.length - 1 ? prev + 1 : 0));
+    setCurrentIndex((prev) => (prev < testimonials.length - 1 ? prev + 1 : 0));
   };
 
   const handleSubmitReview = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.reviewText || !formData.consent) {
-      alert('Please fill out all required fields and confirm publishing consent.');
+    setSubmitError('');
+    if (!formData.name.trim() || !formData.reviewText.trim() || !formData.consent) {
+      setSubmitError('Please fill out all required fields and confirm publishing consent.');
       return;
     }
+    setIsSubmitting(true);
     try {
-      await fetch('/api/testimonials', {
+      const res = await fetch('/api/testimonials', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -49,11 +69,18 @@ export default function TestimonialsPage() {
           reviewText: formData.reviewText
         })
       });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success) {
+        setSubmissionSuccess(true);
+        setFormData({ name: '', serviceExperienced: 'Sound Healing & Acoustic Therapy', reviewText: '', consent: false });
+      } else {
+        setSubmitError(data?.error || 'Unable to submit your reflection right now. Please try again shortly.');
+      }
     } catch (err) {
-      // Graceful offline fallback
+      setSubmitError('Network error while submitting your reflection. Please check your connection and try again.');
+    } finally {
+      setIsSubmitting(false);
     }
-    setSubmissionSuccess(true);
-    setFormData({ name: '', serviceExperienced: 'Sound Healing & Acoustic Therapy', reviewText: '', consent: false });
   };
 
   return (
@@ -98,7 +125,7 @@ export default function TestimonialsPage() {
           </button>
 
           <div className="carousel-dots">
-            {AUTHENTIC_TESTIMONIALS.map((_, idx) => (
+            {testimonials.map((_, idx) => (
               <button
                 key={idx}
                 className={`dot-btn ${idx === currentIndex ? 'active' : ''}`}
@@ -210,8 +237,14 @@ export default function TestimonialsPage() {
               </label>
             </div>
 
-            <button type="submit" className="btn-primary form-submit-btn">
-              Submit My Reflection
+            {submitError && (
+              <p className="error-text" role="alert" style={{ color: '#ff8a8a', fontSize: '0.88rem', marginBottom: '0.75rem' }}>
+                {submitError}
+              </p>
+            )}
+
+            <button type="submit" className="btn-primary form-submit-btn" disabled={isSubmitting}>
+              {isSubmitting ? 'Submitting Reflection...' : 'Submit My Reflection'}
             </button>
           </form>
         )}

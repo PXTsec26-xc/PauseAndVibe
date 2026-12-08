@@ -55,14 +55,7 @@ async function capture() {
   await page.screenshot({ path: destBodyMap, fullPage: false });
   console.log('Saved:', destBodyMap);
 
-  // 6. Sound Library
-  await page.goto('http://localhost:5173/explore/sound-library', { waitUntil: 'networkidle0' });
-  await new Promise(r => setTimeout(r, 600));
-  const destSound = path.resolve(__dirname, '../public/assets/page_explore_sound.png');
-  await page.screenshot({ path: destSound, fullPage: false });
-  console.log('Saved:', destSound);
-
-  // 7. Awareness Page
+  // 6. Awareness Page
   await page.goto('http://localhost:5173/awareness', { waitUntil: 'networkidle0' });
   await new Promise(r => setTimeout(r, 600));
   const destAwareness = path.resolve(__dirname, '../public/assets/page_awareness.png');

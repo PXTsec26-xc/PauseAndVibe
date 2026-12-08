@@ -1,15 +1,13 @@
 import React from 'react';
 import { Link, useRouter } from '../router/Router.jsx';
 import EmotionalBodyMap from '../components/EmotionalBodyMap.jsx';
-import SoundLibrary from '../components/SoundLibrary.jsx';
 import './ExplorePage.css';
 
 export default function ExplorePage() {
   const { currentPath } = useRouter();
 
   const isBodyMap = currentPath.includes('/explore/emotional-body-map');
-  const isSoundLibrary = currentPath.includes('/explore/sound-library');
-  const isOverview = !isBodyMap && !isSoundLibrary;
+  const isOverview = !isBodyMap;
 
   return (
     <div className="subpage-container explore-page">
@@ -18,7 +16,7 @@ export default function ExplorePage() {
         <span className="subpage-eyebrow">INTERACTIVE WELLNESS EXPERIENCES</span>
         <h1 className="subpage-title">Explore Sanctuary Tools</h1>
         <p className="subpage-lead">
-          Engage with experiential mindfulness tools designed to deepen somatic awareness and acoustic harmony.
+          Engage with experiential mindfulness tools designed to deepen somatic awareness and mindful relaxation.
         </p>
 
         {/* Explore Sub-navigation Switcher */}
@@ -35,12 +33,6 @@ export default function ExplorePage() {
           >
             Emotional Body Map
           </Link>
-          <Link 
-            to="/explore/sound-library" 
-            className={`explore-nav-btn ${isSoundLibrary ? 'active' : ''}`}
-          >
-            Sound Healing Library
-          </Link>
         </div>
       </section>
 
@@ -48,36 +40,20 @@ export default function ExplorePage() {
       {isOverview && (
         <div className="explore-overview-grid">
           <div className="explore-feature-card">
-            <span className="feature-badge">3D INTERACTIVE SOMATICS</span>
+            <span className="feature-badge">7-CHAKRA INTERACTIVE ENERGY MAP</span>
             <h3>Emotional Body Map</h3>
             <p>
-              Rotate a 360-degree human anatomical silhouette, explore where chronic stress and emotional tension 
-              accumulate across seven primary bodily regions, and discover supportive movement and breath practices.
+              Explore all seven subtle energy centres aligned along the human figure&apos;s central
+              energy channel. Activate each chakra to reflect on its Sanskrit lineage, colour, body
+              location, and emotional associations.
             </p>
             <div className="feature-tags">
-              <span>360° Rotation</span>
-              <span>Regional Focus</span>
-              <span>Somatic Breathwork</span>
+              <span>7 Interactive Chakras</span>
+              <span>Sanskrit &amp; English</span>
+              <span>Self-Reflection</span>
             </div>
             <Link to="/explore/emotional-body-map" className="btn-primary">
               Launch Body Map &rarr;
-            </Link>
-          </div>
-
-          <div className="explore-feature-card">
-            <span className="feature-badge">ACOUSTIC RESONANCE</span>
-            <h3>Sound Healing Library</h3>
-            <p>
-              Immerse in authentic crystal and Tibetan singing bowl frequencies (including 432 Hz and 528 Hz harmonics). 
-              Features real-time playback, volume controls, persistent favorites, and gentle meditation pacing.
-            </p>
-            <div className="feature-tags">
-              <span>Singing Bowls</span>
-              <span>432Hz &amp; 528Hz</span>
-              <span>Save Favorites</span>
-            </div>
-            <Link to="/explore/sound-library" className="btn-primary">
-              Enter Sound Library &rarr;
             </Link>
           </div>
         </div>
@@ -87,13 +63,6 @@ export default function ExplorePage() {
       {isBodyMap && (
         <section className="explore-tool-section">
           <EmotionalBodyMap />
-        </section>
-      )}
-
-      {/* Render Sound Library */}
-      {isSoundLibrary && (
-        <section className="explore-tool-section">
-          <SoundLibrary />
         </section>
       )}
     </div>

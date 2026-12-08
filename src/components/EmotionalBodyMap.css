@@ -1,886 +1,841 @@
 /* =========================================================================
-   Pause & Vibe - Realistic 3D Human Anatomy Explorer Styles
-   Component-Scoped Styles preserving brand identity (Dark Navy & Cyan Glow)
+   Pause & Vibe - Interactive 7-Chakra Emotional Body Map Styles
    ========================================================================= */
 
 .emotional-body-map-container {
   width: 100%;
-  max-width: 1240px;
-  margin: 2.5rem auto;
-  padding: 2.6rem 2.2rem;
-  background: radial-gradient(circle at 45% 35%, #001f4d 0%, #00122e 55%, #000918 100%);
-  border: 1.5px solid rgba(56, 189, 248, 0.45);
-  border-radius: 26px;
-  box-shadow: 
-    0 16px 50px rgba(0, 8, 20, 0.85),
-    0 0 35px rgba(14, 165, 233, 0.2),
-    inset 0 0 25px rgba(8, 127, 232, 0.08);
+  max-width: 1200px;
+  margin: 1.5rem auto 3rem;
+  padding: 2.5rem 2.2rem;
+  background: radial-gradient(circle at 30% 25%, rgba(8, 28, 60, 0.92) 0%, rgba(4, 11, 24, 0.97) 68%, #030814 100%);
+  border: 1px solid rgba(231, 213, 174, 0.25);
+  border-radius: 24px;
+  box-shadow:
+    0 20px 55px rgba(0, 6, 18, 0.8),
+    inset 0 0 28px rgba(8, 127, 232, 0.06);
   position: relative;
-  overflow: hidden;
   box-sizing: border-box;
 }
 
 /* Header */
 .body-map-header {
   text-align: center;
-  max-width: 780px;
-  margin: 0 auto 1.8rem;
+  max-width: 740px;
+  margin: 0 auto 2.2rem;
 }
 
 .map-eyebrow {
   display: block;
-  font-family: var(--font-primary, 'Montserrat', sans-serif);
-  font-size: 0.76rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  color: #38bdf8;
+  font-family: var(--font-body, 'Montserrat', sans-serif);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: var(--border-gold, #e7d5ae);
   text-transform: uppercase;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.55rem;
 }
 
 .map-title {
-  font-family: var(--font-primary, 'Montserrat', sans-serif);
-  font-size: clamp(1.8rem, 2.8vw, 2.6rem);
+  font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(1.9rem, 3.2vw, 2.75rem);
   font-weight: 400;
   color: #ffffff;
-  margin: 0 0 0.75rem 0;
-  letter-spacing: -0.01em;
+  margin: 0 0 0.75rem;
+  letter-spacing: 0.01em;
 }
 
 .title-highlight {
-  color: #38bdf8;
-  font-weight: 600;
+  color: var(--accent-champagne, #f7e6c8);
 }
 
 .map-subtitle {
   font-size: 0.96rem;
-  color: #94a3b8;
-  line-height: 1.55;
+  color: rgba(244, 244, 242, 0.78);
+  line-height: 1.65;
   margin: 0 auto;
-  max-width: 680px;
 }
 
 /* =========================================================================
-   Anatomical Systems Filter Bar
+   Split Workspace: Body Left (Top on Mobile), Information Panel Right (Below)
    ========================================================================= */
 
-.anatomy-systems-bar {
+.chakra-map-workspace {
+  display: grid;
+  grid-template-columns: minmax(300px, 410px) minmax(0, 1fr);
+  gap: 2.2rem;
+  align-items: start;
+}
+
+/* Left Column: Human Body Visualization */
+.chakra-body-column {
   display: flex;
-  justify-content: center;
-  margin-bottom: 1.6rem;
-}
-
-.system-pills-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-  justify-content: center;
-  max-width: 1040px;
-}
-
-.system-pill-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.48rem 0.95rem;
-  background: rgba(0, 24, 52, 0.75);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  border-radius: 9999px;
-  color: #cbd5e1;
-  font-family: var(--font-primary, 'Montserrat', sans-serif);
-  font-size: 0.82rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  backdrop-filter: blur(8px);
-}
-
-.system-pill-btn:hover {
-  border-color: rgba(56, 189, 248, 0.7);
-  background: rgba(8, 127, 232, 0.25);
-  color: #ffffff;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
-}
-
-.system-pill-btn.active {
-  background: #ffffff;
-  color: #00142e;
-  border-color: #ffffff;
-  font-weight: 600;
-  box-shadow: 
-    0 0 20px rgba(56, 189, 248, 0.75),
-    0 0 32px rgba(14, 165, 233, 0.4);
-}
-
-.pill-icon {
-  font-size: 0.92rem;
-}
-
-/* =========================================================================
-   Anatomical Search Section
-   ========================================================================= */
-
-.anatomy-search-section {
-  position: relative;
-  max-width: 680px;
-  margin: 0 auto 2.2rem;
-}
-
-.search-input-wrapper {
-  position: relative;
-  display: flex;
+  flex-direction: column;
   align-items: center;
 }
 
-.search-icon {
-  position: absolute;
-  left: 1.1rem;
-  color: #38bdf8;
-  font-size: 1.1rem;
-  pointer-events: none;
-}
-
-.anatomy-search-input {
+.chakra-body-frame {
   width: 100%;
-  padding: 0.85rem 2.8rem 0.85rem 3.1rem;
-  background: rgba(0, 18, 42, 0.85);
-  border: 1.2px solid rgba(56, 189, 248, 0.4);
-  border-radius: 14px;
-  color: #ffffff;
-  font-family: var(--font-primary, 'Montserrat', sans-serif);
-  font-size: 0.92rem;
-  outline: none;
-  transition: all 0.25s ease;
-  box-shadow: 0 4px 20px rgba(0, 8, 20, 0.5);
+  max-width: 390px;
+  padding: 0.65rem;
+  background: #000000;
+  border-radius: 22px;
+  border: 1px solid rgba(231, 213, 174, 0.28);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.75),
+    0 0 28px var(--active-chakra-glow, rgba(8, 127, 232, 0.14));
+  transition: box-shadow 0.4s ease, border-color 0.4s ease;
   box-sizing: border-box;
 }
 
-.anatomy-search-input::placeholder {
-  color: #64748b;
-  font-size: 0.88rem;
+.chakra-body-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 557 / 1024;
+  border-radius: 16px;
+  overflow: visible;
+  background: #000000;
+  user-select: none;
 }
 
-.anatomy-search-input:focus {
-  border-color: #38bdf8;
-  background: rgba(0, 24, 56, 0.95);
-  box-shadow: 
-    0 0 25px rgba(56, 189, 248, 0.4),
-    0 6px 25px rgba(0, 8, 20, 0.7);
+.chakra-body-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  border-radius: 16px;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
 }
 
-.clear-search-btn {
+.chakra-body-image.is-loading {
+  opacity: 0;
+}
+
+.chakra-body-image.is-loaded {
+  opacity: 1;
+}
+
+.chakra-stage-status,
+.chakra-stage-fallback {
   position: absolute;
-  right: 1rem;
-  background: transparent;
-  border: none;
-  color: #94a3b8;
-  font-size: 1.3rem;
-  cursor: pointer;
-  padding: 0.2rem 0.4rem;
-  transition: color 0.18s ease;
-}
-
-.clear-search-btn:hover {
-  color: #ffffff;
-}
-
-/* Autocomplete Search Dropdown */
-.search-dropdown-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  right: 0;
-  background: rgba(0, 16, 38, 0.96);
-  border: 1.2px solid rgba(56, 189, 248, 0.4);
-  border-radius: 14px;
-  box-shadow: 0 16px 40px rgba(0, 6, 16, 0.9);
-  list-style: none;
-  margin: 0;
-  padding: 0.5rem;
-  z-index: 50;
-  backdrop-filter: blur(16px);
-  max-height: 280px;
-  overflow-y: auto;
-}
-
-.search-dropdown-item {
+  inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding: 0.65rem 1rem;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-
-.search-dropdown-item:hover {
-  background: rgba(56, 189, 248, 0.15);
-  border-left: 3px solid #38bdf8;
-}
-
-.item-text-group {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-}
-
-.item-common-name {
-  color: #f8fafc;
-  font-weight: 600;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 1.5rem;
+  text-align: center;
+  border-radius: 16px;
+  color: rgba(244, 244, 242, 0.85);
   font-size: 0.9rem;
+  z-index: 1;
 }
 
-.item-latin-name {
-  color: #94a3b8;
-  font-size: 0.8rem;
-  font-style: italic;
+.chakra-stage-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(231, 213, 174, 0.25);
+  border-top-color: var(--border-gold, #e7d5ae);
+  animation: ebmSpin 0.85s linear infinite;
 }
 
-.item-system-badge {
-  font-size: 0.72rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 9999px;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
-  font-weight: 500;
+@keyframes ebmSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.chakra-fallback-title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--accent-champagne, #f7e6c8);
+}
+
+.chakra-fallback-copy {
+  margin: 0;
+  max-width: 26ch;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(244, 244, 242, 0.68);
+}
+
+/* Subtle Vertical Central Energy Line (Sushumna Axis) */
+.energy-spine-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.34;
+  transition: opacity 0.35s ease;
+  z-index: 2;
+}
+
+.energy-spine-svg.has-selection {
+  opacity: 0.68;
+}
+
+.energy-spine-line {
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.55));
 }
 
 /* =========================================================================
-   Main 3D Interactive Stage Layout
+   Interactive Chakra Hotspots (Normalized Relative Coordinates)
    ========================================================================= */
 
-.body-map-main-stage {
-  display: grid;
-  grid-template-columns: 290px 1fr;
-  gap: 1.8rem;
-  align-items: stretch;
-  margin-bottom: 2.5rem;
+.chakra-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  /* Keep dimensions compact enough vertically so stacked Sahasrara & Ajna never overlap on mobile */
+  width: clamp(27px, 7.6%, 35px);
+  height: clamp(25px, 4.4%, 32px);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  outline: none;
 }
 
-/* Floating Left Controls Card */
-.left-controls-card {
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-  background: rgba(0, 18, 44, 0.75);
-  border: 1.2px solid rgba(56, 189, 248, 0.35);
-  border-radius: 18px;
-  padding: 1.3rem 1.4rem;
-  backdrop-filter: blur(14px);
-  box-shadow: 0 8px 24px rgba(0, 8, 20, 0.65);
+.chakra-hotspot:focus-visible {
+  z-index: 8;
 }
 
-.control-group {
+.chakra-hotspot:focus-visible .chakra-hotspot-ring {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.chakra-hotspot-ring {
+  position: relative;
+  width: clamp(20px, 5.4vw, 24px);
+  height: clamp(20px, 5.4vw, 24px);
+  border-radius: 9999px;
+  border: 1.5px solid var(--chakra-color);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, transparent 70%);
+  box-shadow: 0 0 10px var(--chakra-glow), inset 0 0 6px var(--chakra-glow);
+  opacity: 0.58;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, box-shadow 0.28s ease;
+}
+
+.chakra-hotspot-core {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 0 8px #ffffff, 0 0 12px var(--chakra-color);
+  opacity: 0.68;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.chakra-hotspot:hover .chakra-hotspot-ring,
+.chakra-hotspot.is-hovered .chakra-hotspot-ring {
+  opacity: 0.96;
+  transform: scale(1.18);
+  box-shadow: 0 0 18px var(--chakra-glow), 0 0 30px var(--chakra-glow);
+}
+
+.chakra-hotspot:hover .chakra-hotspot-core,
+.chakra-hotspot.is-hovered .chakra-hotspot-core {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+/* Active / Illuminated Chakra Marker State */
+.chakra-hotspot.is-active {
+  z-index: 7;
+}
+
+.chakra-hotspot.is-active .chakra-hotspot-ring {
+  opacity: 1;
+  border-width: 2.2px;
+  border-color: #ffffff;
+  background: radial-gradient(circle, var(--chakra-glow) 0%, transparent 74%);
+  transform: scale(1.3);
+  box-shadow:
+    0 0 18px var(--chakra-color),
+    0 0 34px var(--chakra-glow),
+    inset 0 0 10px rgba(255, 255, 255, 0.65);
+}
+
+.chakra-hotspot.is-active .chakra-hotspot-core {
+  opacity: 1;
+  transform: scale(1.38);
+}
+
+/* Smooth Activation Pulse Ripple Ring */
+.chakra-hotspot-pulse {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 2px solid var(--chakra-color);
+  box-shadow: 0 0 16px var(--chakra-glow);
+  pointer-events: none;
+  animation: pvChakraPulse 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes pvChakraPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+}
+
+/* Subtle Offset Name Pill Beside Marker on Hover / Active (avoids covering vertical neighbors) */
+.chakra-hotspot-tag {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  padding: 0.22rem 0.6rem;
+  border-radius: 9999px;
+  background: rgba(4, 12, 28, 0.92);
+  border: 1px solid var(--chakra-color);
+  color: #ffffff;
+  font-family: var(--font-body, 'Montserrat', sans-serif);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.chakra-hotspot-tag.is-visible {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.body-stage-hint {
+  margin: 0.9rem 0 0;
+  font-size: 0.8rem;
+  color: rgba(244, 244, 242, 0.65);
+  text-align: center;
+  line-height: 1.45;
+  max-width: 340px;
+}
+
+/* =========================================================================
+   Right Column: Information Panel
+   ========================================================================= */
+
+.ebm-info-panel {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(6, 16, 36, 0.84);
+  border: 1px solid var(--panel-accent, rgba(231, 213, 174, 0.24));
+  border-radius: 20px;
+  padding: 2rem 2rem 1.7rem;
+  box-shadow:
+    0 14px 36px rgba(0, 6, 18, 0.65),
+    0 0 28px var(--panel-glow, rgba(8, 127, 232, 0.08));
+  backdrop-filter: blur(12px);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
   display: flex;
   flex-direction: column;
+  gap: 1.4rem;
+}
+
+.panel-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.panel-status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.panel-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  display: inline-block;
+}
+
+.panel-status-dot.idle {
+  background: var(--border-gold, #e7d5ae);
+  box-shadow: 0 0 8px rgba(231, 213, 174, 0.55);
+}
+
+.panel-status-dot.active {
+  background: var(--panel-accent);
+  box-shadow: 0 0 12px var(--panel-glow), 0 0 4px #ffffff;
+}
+
+.panel-status-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(244, 244, 242, 0.78);
+}
+
+.chakra-color-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.78rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--panel-accent);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.chakra-color-badge .color-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: var(--panel-accent);
+  box-shadow: 0 0 8px var(--panel-glow);
+}
+
+/* Initial Overview Directory (when no chakra is selected) */
+.chakra-overview-state {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  animation: pvPanelFadeIn 0.32s ease;
+}
+
+.panel-overview-title {
+  font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(1.65rem, 2.5vw, 2.1rem);
+  font-weight: 400;
+  color: #ffffff;
+  margin: 0;
+}
+
+.panel-overview-intro {
+  font-size: 0.94rem;
+  color: rgba(244, 244, 242, 0.8);
+  line-height: 1.65;
+  margin: 0;
+}
+
+.chakra-directory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.25rem;
+}
+
+.chakra-directory-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  background: rgba(10, 24, 52, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.chakra-directory-item:hover {
+  border-color: var(--item-color);
+  background: rgba(14, 34, 72, 0.88);
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.45), 0 0 12px var(--item-glow);
+  transform: translateX(3px);
+}
+
+.directory-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--item-color);
+  box-shadow: 0 0 10px var(--item-glow);
+  flex-shrink: 0;
+}
+
+.directory-number {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: rgba(244, 244, 242, 0.6);
+  width: 1.2rem;
+  flex-shrink: 0;
+}
+
+.directory-names {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.directory-sanskrit {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.directory-english {
+  font-size: 0.8rem;
+  color: rgba(244, 244, 242, 0.72);
+}
+
+.directory-color-label {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: rgba(244, 244, 242, 0.75);
+  padding: 0.22rem 0.62rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  flex-shrink: 0;
+}
+
+/* Active Chakra Detailed Information Panel */
+.chakra-detail-state {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  animation: pvPanelFadeIn 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes pvPanelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chakra-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.chakra-sanskrit-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.chakra-devanagari {
+  font-family: var(--font-devanagari, 'Noto Serif Devanagari', Georgia, serif);
+  font-size: clamp(1.5rem, 2.3vw, 1.95rem);
+  font-weight: 500;
+  color: var(--panel-accent);
+  text-shadow: 0 0 18px var(--panel-glow);
+}
+
+.chakra-translit {
+  font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-style: italic;
+  color: var(--accent-champagne, #f7e6c8);
+}
+
+.chakra-english-heading {
+  font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(1.9rem, 3vw, 2.45rem);
+  font-weight: 500;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.chakra-meta-box {
+  padding: 0.85rem 1.05rem;
+  border-radius: 12px;
+  background: rgba(12, 28, 58, 0.72);
+  border-left: 3px solid var(--panel-accent);
+}
+
+.meta-box-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: rgba(244, 244, 242, 0.62);
+  margin-bottom: 0.25rem;
+}
+
+.meta-box-value {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.detail-subheading {
+  margin: 0 0 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--border-gold, #e7d5ae);
+}
+
+.chakra-description-text {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.72;
+  color: rgba(244, 244, 242, 0.9);
+}
+
+.chakra-themes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.chakra-theme-chip {
+  padding: 0.4rem 0.9rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--panel-accent);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 500;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.28);
+}
+
+/* Previous, Next & Reset Controls Bar */
+.chakra-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.chakra-nav-control-btn,
+.chakra-reset-btn {
+  padding: 0.65rem 1.05rem;
+  border-radius: 9999px;
+  font-family: var(--font-body, 'Montserrat', sans-serif);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.chakra-nav-control-btn {
+  background: rgba(255, 226, 182, 0.12);
+  border: 1px solid rgba(231, 213, 174, 0.42);
+  color: var(--accent-champagne, #f7e6c8);
+}
+
+.chakra-nav-control-btn:hover {
+  background: var(--btn-primary-bg, #ffe2b6);
+  color: var(--btn-primary-text, #131c2c);
+  border-color: var(--btn-primary-bg, #ffe2b6);
+}
+
+.chakra-reset-btn {
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(244, 244, 242, 0.88);
+}
+
+.chakra-reset-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+}
+
+/* Quick Switcher Row */
+.chakra-quick-switcher {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.quick-switcher-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(244, 244, 242, 0.62);
+}
+
+.quick-switcher-pills {
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.45rem;
 }
 
-.control-label {
-  font-family: var(--font-primary, 'Montserrat', sans-serif);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  color: #38bdf8;
-  text-transform: uppercase;
-}
-
-.preset-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.4rem;
-}
-
-.preset-btn {
-  background: rgba(0, 28, 64, 0.75);
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  border-radius: 8px;
-  color: #f1f5f9;
-  font-family: var(--font-primary, 'Montserrat', sans-serif);
-  font-size: 0.74rem;
-  font-weight: 500;
-  padding: 0.45rem 0.5rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-align: center;
-}
-
-.preset-btn:hover {
-  border-color: #38bdf8;
-  background: rgba(14, 165, 233, 0.3);
-  color: #ffffff;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
-}
-
-.control-btn-row {
-  display: flex;
-  gap: 0.4rem;
-}
-
-.control-btn-row button {
-  flex: 1;
-  background: rgba(0, 30, 68, 0.75);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  border-radius: 8px;
-  color: #f1f5f9;
-  font-family: var(--font-primary, 'Montserrat', sans-serif);
+.quick-chakra-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: 9999px;
+  background: rgba(10, 24, 52, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(244, 244, 242, 0.85);
+  font-family: var(--font-body, 'Montserrat', sans-serif);
   font-size: 0.76rem;
   font-weight: 500;
-  padding: 0.42rem 0.55rem;
   cursor: pointer;
   transition: all 0.2s ease;
-  text-align: center;
 }
 
-.control-btn-row button:hover {
-  border-color: #38bdf8;
-  background: rgba(14, 165, 233, 0.3);
+.quick-chakra-pill:hover {
+  border-color: var(--pill-color);
   color: #ffffff;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
 }
 
-.control-btn-row button.active-toggle {
-  background: #38bdf8;
-  color: #00122e;
-  font-weight: 600;
-  border-color: #38bdf8;
-}
-
-/* Skin Opacity Slider */
-.slider-label-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.slider-val-tag {
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: #f8fafc;
-  background: rgba(56, 189, 248, 0.2);
-  padding: 0.15rem 0.45rem;
-  border-radius: 4px;
-}
-
-.skin-opacity-slider {
-  width: 100%;
-  accent-color: #38bdf8;
-  cursor: pointer;
-  height: 6px;
-  background: rgba(0, 24, 52, 0.8);
-  border-radius: 4px;
-}
-
-.slider-subtext {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.68rem;
-  color: #64748b;
-  margin-top: 0.2rem;
-}
-
-/* =========================================================================
-   3D Model Viewport Stage
-   ========================================================================= */
-
-.model-3d-stage {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle at 50% 45%, #00224d 0%, #00122e 58%, #000a1c 100%);
-  border: 1.2px solid rgba(56, 189, 248, 0.4);
-  border-radius: 22px;
-  min-height: 580px;
-  overflow: hidden;
-  box-shadow: 
-    inset 0 0 40px rgba(0, 10, 25, 0.85),
-    0 8px 30px rgba(0, 8, 20, 0.65);
-}
-
-.three-canvas-wrapper {
-  width: 100%;
-  height: 100%;
-  min-height: 580px;
-  cursor: grab;
-}
-
-.three-canvas-wrapper:active {
-  cursor: grabbing;
-}
-
-/* Loading Overlay */
-.stage-loading-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 12, 28, 0.85);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.2rem;
-  z-index: 20;
-  backdrop-filter: blur(8px);
-}
-
-.spinner-glow {
-  width: 44px;
-  height: 44px;
-  border: 3px solid rgba(56, 189, 248, 0.2);
-  border-top-color: #38bdf8;
-  border-radius: 50%;
-  animation: spinLoader 0.9s linear infinite;
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
-}
-
-@keyframes spinLoader {
-  to { transform: rotate(360deg); }
-}
-
-.loading-text {
-  color: #cbd5e1;
-  font-size: 0.88rem;
-  letter-spacing: 0.05em;
-  font-weight: 500;
-}
-
-/* Interactive Hover Tooltip */
-.canvas-hover-badge {
-  position: absolute;
-  top: 18px;
-  left: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  background: rgba(0, 16, 38, 0.85);
-  border: 1px solid rgba(56, 189, 248, 0.5);
-  border-radius: 10px;
-  padding: 0.45rem 0.85rem;
-  pointer-events: none;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 18px rgba(0, 8, 20, 0.6);
-  z-index: 15;
-}
-
-.hover-name {
+.quick-chakra-pill.active {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--pill-color);
   color: #ffffff;
-  font-size: 0.86rem;
   font-weight: 600;
+  box-shadow: 0 0 14px var(--pill-glow);
 }
 
-.hover-system {
-  color: #38bdf8;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-/* Hint Badge at Stage Bottom */
-.stage-hint-badge {
-  position: absolute;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(0, 14, 34, 0.75);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  border-radius: 9999px;
-  padding: 0.35rem 1rem;
-  color: #94a3b8;
-  font-size: 0.74rem;
-  pointer-events: none;
-  white-space: nowrap;
-  backdrop-filter: blur(6px);
-}
-
-/* =========================================================================
-   Comprehensive Medical & Health Education Panel
-   ========================================================================= */
-
-.region-insight-panel {
-  background: rgba(0, 16, 38, 0.92);
-  border: 1.2px solid rgba(231, 213, 174, 0.35);
-  border-radius: 22px;
-  padding: 2.2rem 2.4rem;
-  box-shadow: 0 12px 35px rgba(0, 8, 20, 0.75);
-}
-
-.panel-header-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.8rem;
-}
-
-.panel-region-tag {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  color: #e7d5ae;
-  font-weight: 600;
-}
-
-.system-category-pill {
-  padding: 0.25rem 0.75rem;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  border-radius: 9999px;
-  color: #38bdf8;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.dot-pulse {
+.quick-pill-dot {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
-  background: #38bdf8;
-  box-shadow: 0 0 8px #38bdf8;
-  animation: pulseLight 2s infinite alternate;
-}
-
-@keyframes pulseLight {
-  from { opacity: 0.5; transform: scale(0.9); }
-  to { opacity: 1; transform: scale(1.2); }
-}
-
-.title-nomenclature-box {
-  margin-bottom: 1.6rem;
-}
-
-.panel-region-title {
-  font-family: var(--font-primary, 'Montserrat', sans-serif);
-  font-size: 1.85rem;
-  font-weight: 500;
-  color: #ffffff;
-  margin: 0 0 0.35rem 0;
-}
-
-.panel-latin-name {
-  display: block;
-  font-size: 0.9rem;
-  color: #94a3b8;
-}
-
-.panel-latin-name em {
-  color: #cbd5e1;
-  font-style: italic;
-  font-weight: 500;
-}
-
-/* Core Biological Data Grid */
-.anatomy-details-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.2rem;
-  margin-bottom: 2rem;
-}
-
-.detail-card {
-  background: rgba(0, 24, 52, 0.65);
-  border: 1px solid rgba(56, 189, 248, 0.2);
-  border-radius: 12px;
-  padding: 1.2rem 1.3rem;
-}
-
-.detail-card.full-width {
-  grid-column: 1 / -1;
-}
-
-.card-heading {
-  display: block;
-  font-family: var(--font-primary, 'Montserrat', sans-serif);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  color: #38bdf8;
-  margin-bottom: 0.5rem;
-}
-
-.detail-card p {
-  font-size: 0.88rem;
-  line-height: 1.6;
-  color: #cbd5e1;
-  margin: 0;
-}
-
-/* Evidence-Based Health Guidance */
-.health-guidance-container {
-  margin-bottom: 1.8rem;
-}
-
-.section-subheading {
-  font-family: var(--font-primary, 'Montserrat', sans-serif);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  color: #e7d5ae;
-  margin: 0 0 0.9rem 0;
-}
-
-.guidance-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.2rem;
-}
-
-.guidance-item {
-  background: rgba(0, 24, 52, 0.65);
-  border: 1px solid rgba(231, 213, 174, 0.2);
-  border-radius: 12px;
-  padding: 1.2rem 1.3rem;
-}
-
-.guidance-item .item-title {
-  display: block;
-  font-family: var(--font-primary, 'Montserrat', sans-serif);
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: #e7d5ae;
-  margin-bottom: 0.5rem;
-}
-
-.guidance-item p {
-  font-size: 0.86rem;
-  line-height: 1.6;
-  color: #e2e8f0;
-  margin: 0;
-}
-
-/* Clinical Insights & Symptoms */
-.clinical-insights-container {
-  margin-bottom: 1.8rem;
-}
-
-.clinical-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.2rem;
-}
-
-.clinical-item {
-  background: rgba(0, 24, 52, 0.65);
-  border: 1px solid rgba(56, 189, 248, 0.2);
-  border-radius: 12px;
-  padding: 1.2rem 1.3rem;
-}
-
-.clinical-item.warning-highlight {
-  border-color: rgba(239, 68, 68, 0.4);
-  background: rgba(45, 10, 15, 0.5);
-}
-
-.clinical-title {
-  display: block;
-  font-family: var(--font-primary, 'Montserrat', sans-serif);
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: #94a3b8;
-  margin-bottom: 0.45rem;
-}
-
-.alert-title {
-  color: #f87171;
-}
-
-.clinical-item p {
-  font-size: 0.86rem;
-  line-height: 1.6;
-  color: #e2e8f0;
-  margin: 0;
-}
-
-/* Biological Wonder & References Row */
-.fact-and-references-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.2rem;
-  margin-bottom: 1.8rem;
-}
-
-.fact-box {
-  display: flex;
-  gap: 0.8rem;
-  align-items: flex-start;
-  background: rgba(0, 32, 70, 0.4);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  border-radius: 12px;
-  padding: 1rem 1.2rem;
-  font-size: 0.85rem;
-  color: #e2e8f0;
-  line-height: 1.55;
-}
-
-.fact-icon {
-  font-size: 1.2rem;
-  color: #fbbf24;
-}
-
-.reference-box {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  background: rgba(0, 24, 52, 0.4);
-  border: 1px solid rgba(56, 189, 248, 0.15);
-  border-radius: 12px;
-  padding: 1rem 1.2rem;
-}
-
-.ref-label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  color: #38bdf8;
-  text-transform: uppercase;
-}
-
-.ref-text {
-  font-size: 0.82rem;
-  color: #94a3b8;
-  line-height: 1.5;
-}
-
-/* Related Parts Section */
-.related-parts-section {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 1.8rem;
-  padding-top: 1.2rem;
-  border-top: 1px solid rgba(56, 189, 248, 0.15);
-}
-
-.related-label {
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: #e7d5ae;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.related-chips-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.related-chip-btn {
-  background: rgba(0, 28, 64, 0.8);
-  border: 1px solid rgba(56, 189, 248, 0.3);
   border-radius: 9999px;
-  padding: 0.35rem 0.85rem;
-  color: #38bdf8;
-  font-family: var(--font-primary, 'Montserrat', sans-serif);
-  font-size: 0.78rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  background: var(--pill-color);
 }
 
-.related-chip-btn:hover {
-  background: rgba(56, 189, 248, 0.25);
-  color: #ffffff;
-  border-color: #38bdf8;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+/* Persistent Wellness & Educational Disclaimer */
+.chakra-wellness-disclaimer {
+  margin-top: auto;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: rgba(4, 10, 22, 0.72);
+  border: 1px solid rgba(231, 213, 174, 0.16);
 }
 
-/* Medical Disclaimer */
-.body-map-disclaimer {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding-top: 1.4rem;
-  border-top: 1px solid rgba(231, 213, 174, 0.18);
-  font-size: 0.76rem;
-  color: #94a3b8;
-  line-height: 1.55;
-}
-
-.disclaimer-icon {
-  color: #38bdf8;
-  font-size: 1.05rem;
-  line-height: 1;
-}
-
-.body-map-disclaimer p {
+.chakra-wellness-disclaimer p {
   margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: rgba(244, 244, 242, 0.68);
+}
+
+.chakra-wellness-disclaimer strong {
+  color: var(--border-gold, #e7d5ae);
+  font-weight: 600;
 }
 
 /* =========================================================================
-   Responsive Breakpoints
+   Reduced Motion Preference
    ========================================================================= */
 
-@media (max-width: 980px) {
-  .body-map-main-stage {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
+@media (prefers-reduced-motion: reduce) {
+  .chakra-hotspot-pulse {
+    animation: none;
+    display: none;
   }
-
-  .left-controls-card {
-    order: 2;
-    max-width: 540px;
-    margin: 0 auto;
-    width: 100%;
-    box-sizing: border-box;
+  .chakra-overview-state,
+  .chakra-detail-state {
+    animation: none;
   }
-
-  .model-3d-stage {
-    order: 1;
-    min-height: 480px;
-  }
-
-  .three-canvas-wrapper {
-    min-height: 480px;
-  }
-
-  .anatomy-details-grid,
-  .guidance-grid,
-  .clinical-grid,
-  .fact-and-references-row {
-    grid-template-columns: 1fr;
+  .chakra-hotspot-ring,
+  .chakra-hotspot-core,
+  .chakra-hotspot-tag,
+  .chakra-directory-item,
+  .ebm-info-panel,
+  .chakra-body-frame {
+    transition: none;
   }
 }
 
-@media (max-width: 640px) {
+/* =========================================================================
+   Tablet & Mobile Responsive Design (Body First, Panel Directly Below)
+   ========================================================================= */
+
+@media (max-width: 960px) {
   .emotional-body-map-container {
-    padding: 1.6rem 1.1rem;
-    margin: 1.5rem auto;
+    padding: 1.8rem 1.35rem;
+  }
+
+  .chakra-map-workspace {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .chakra-body-frame {
+    max-width: 340px;
+  }
+
+  .ebm-info-panel {
+    padding: 1.5rem 1.35rem;
+  }
+
+  .chakra-reset-btn {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .emotional-body-map-container {
+    margin: 1rem auto 2rem;
+    padding: 1.4rem 0.95rem;
     border-radius: 18px;
   }
 
-  .model-3d-stage {
-    min-height: 400px;
+  .chakra-body-frame {
+    max-width: 295px;
+    padding: 0.45rem;
   }
 
-  .three-canvas-wrapper {
-    min-height: 400px;
+  /* Keep floating marker tag concise inside narrow mobile frame */
+  .chakra-hotspot-tag {
+    left: calc(100% + 6px);
+    font-size: 0.64rem;
+    padding: 0.16rem 0.45rem;
   }
 
-  .system-pills-row {
-    gap: 0.38rem;
+  .ebm-info-panel {
+    padding: 1.25rem 1rem;
   }
 
-  .system-pill-btn {
-    padding: 0.38rem 0.72rem;
-    font-size: 0.74rem;
+  .directory-color-label {
+    display: none;
   }
 
-  .region-insight-panel {
-    padding: 1.5rem 1.2rem;
+  .chakra-controls-bar {
+    flex-direction: column;
   }
 
-  .panel-region-title {
-    font-size: 1.5rem;
-  }
-
-  .stage-hint-badge {
-    font-size: 0.68rem;
-    padding: 0.3rem 0.75rem;
+  .chakra-nav-control-btn,
+  .chakra-reset-btn {
+    width: 100%;
+    text-align: center;
   }
 }

@@ -51,7 +51,6 @@ export default function Footer() {
             <h4 className="footer-col-title">Explore &amp; Connect</h4>
             <ul className="footer-links-list">
               <li><Link to="/explore/emotional-body-map">Emotional Body Map</Link></li>
-              <li><Link to="/explore/sound-library">Sound Healing Library</Link></li>
               <li><a href="tel:+918306907788">+91 8306907788</a></li>
               <li><a href="tel:+919327422792">+91 9327422792</a></li>
               <li><a href="mailto:pausenvibe@gmail.com">pausenvibe@gmail.com</a></li>

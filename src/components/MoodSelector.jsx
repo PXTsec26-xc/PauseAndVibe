@@ -10,7 +10,7 @@ const MOODS = [
     tagline: 'When thoughts are racing and the nervous system seeks gentle stillness.',
     practices: [
       { name: '4-7-8 Calming Pranayama', duration: '5 mins', category: 'Breathwork', link: '/awareness/breath-meditation' },
-      { name: '432 Hz Grounding Sound Bath', duration: '12 mins', category: 'Sound Therapy', link: '/explore/sound-library' },
+      { name: '432 Hz Grounding Sound Bath', duration: '12 mins', category: 'Sound Therapy', link: '/services/sound-healing' },
       { name: 'Restorative Yin Release', duration: '20 mins', category: 'Yoga Practice', link: '/services/yoga' }
     ],
     reflection: 'Give yourself permission to pause. The world can wait while you return to your center.'
@@ -35,7 +35,7 @@ const MOODS = [
     practices: [
       { name: 'Root Chakra (Muladhara) Grounding', duration: '10 mins', category: 'Chakra Alignment', link: '/services/chakra-healing' },
       { name: 'Mindful Somatic Body Check', duration: '7 mins', category: 'Body Awareness', link: '/explore/emotional-body-map' },
-      { name: 'Earth Resonance Audio', duration: '15 mins', category: 'Sound Library', link: '/explore/sound-library' }
+      { name: 'Earth Resonance Sound Therapy', duration: '15 mins', category: 'Sound Therapy', link: '/services/sound-healing' }
     ],
     reflection: 'Root down like a banyan tree. The storm passes across the sky, but the earth beneath remains steady.'
   },
@@ -46,7 +46,7 @@ const MOODS = [
     tagline: 'When carrying unexpressed emotions and seeking compassionate release.',
     practices: [
       { name: 'Heart Chakra (Anahata) Awakening', duration: '12 mins', category: 'Chakra Alignment', link: '/services/chakra-healing' },
-      { name: 'F-Note Singing Bowl Harmony', duration: '10 mins', category: 'Sound Bath', link: '/explore/sound-library' },
+      { name: 'F-Note Singing Bowl Harmony', duration: '10 mins', category: 'Sound Bath', link: '/services/sound-healing' },
       { name: 'Loving-Kindness Meditation', duration: '15 mins', category: 'Meditation', link: '/services/meditation' }
     ],
     reflection: 'Every feeling has a sacred right to be felt. Breathe warmth into the space between your ribs.'
@@ -58,7 +58,7 @@ const MOODS = [
     tagline: 'When you are ready to listen to the whisper of silence within.',
     practices: [
       { name: 'Crown Chakra (Sahasrara) Silence', duration: '15 mins', category: 'Spiritual Practice', link: '/services/chakra-healing' },
-      { name: 'Tibetan Singing Bowl Meditation', duration: '20 mins', category: 'Sound Healing', link: '/explore/sound-library' },
+      { name: 'Tibetan Singing Bowl Meditation', duration: '20 mins', category: 'Sound Healing', link: '/awareness/sound-healing' },
       { name: 'Conscious Awareness Reading', duration: 'Insight', category: 'Education', link: '/awareness' }
     ],
     reflection: 'Silence is not the absence of sound, but the presence of your deepest essence.'

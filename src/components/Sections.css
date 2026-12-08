@@ -256,4 +256,12 @@
 
 .session-submit-btn {
   display: inline-flex;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  min-height: 52px;
+  padding: 0.9rem 2rem;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
 }
