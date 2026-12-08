@@ -21,16 +21,16 @@
 /* Grid */
 .awareness-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 2.2rem;
-  margin: 3.5rem 0 2.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: clamp(1.25rem, 2.8vw, 2.2rem);
+  margin: clamp(2rem, 4vw, 3.5rem) 0 2.5rem;
 }
 
 .awareness-card {
   background: rgba(0, 23, 46, 0.55);
   border: 1px solid rgba(231, 213, 174, 0.2);
   border-radius: 20px;
-  padding: 2.4rem 2rem;
+  padding: clamp(1.4rem, 3vw, 2.4rem) clamp(1.15rem, 2.5vw, 2rem);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -82,11 +82,20 @@
 }
 
 .art-read-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 40px;
   font-size: 0.95rem;
   color: var(--border-gold);
   text-decoration: none;
   font-weight: 500;
   transition: all 0.2s ease;
+}
+
+@media (pointer: coarse), (max-width: 960px) {
+  .art-read-link {
+    min-block-size: 44px;
+  }
 }
 
 .art-read-link:hover {
@@ -178,9 +187,10 @@
 }
 
 .article-text-section p {
-  font-size: 1.05rem;
+  font-size: clamp(0.98rem, 1.3vw, 1.05rem);
   line-height: 1.8;
   color: var(--text-secondary);
+  max-width: 72ch;
 }
 
 .article-embedded-explorer {
@@ -191,7 +201,7 @@
   background: radial-gradient(circle at center, rgba(8, 127, 232, 0.15) 0%, rgba(0, 17, 38, 0.8) 80%);
   border: 1px solid rgba(231, 213, 174, 0.25);
   border-radius: 20px;
-  padding: 3rem 2.5rem;
+  padding: clamp(1.6rem, 3.5vw, 3rem) clamp(1.15rem, 3vw, 2.5rem);
   text-align: center;
 }
 

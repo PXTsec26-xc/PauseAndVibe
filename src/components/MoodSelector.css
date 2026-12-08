@@ -1,8 +1,8 @@
 .mood-selector-container {
   width: 100%;
   max-width: 1100px;
-  margin: 3.5rem auto 1rem;
-  padding: 2.8rem 2.2rem;
+  margin: clamp(2rem, 4vw, 3.5rem) auto 1rem;
+  padding: clamp(1.35rem, 3.5vw, 2.8rem) clamp(1rem, 3vw, 2.2rem);
   background: radial-gradient(circle at 50% 30%, rgba(8, 127, 232, 0.08) 0%, rgba(0, 17, 38, 0.75) 75%);
   border: 1px solid rgba(231, 213, 174, 0.28);
   border-radius: 26px;
@@ -51,6 +51,8 @@
 .mood-chip {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
   gap: 0.55rem;
   padding: 0.65rem 1.35rem;
   background: rgba(0, 23, 46, 0.6);
@@ -87,7 +89,7 @@
   background: rgba(0, 15, 33, 0.75);
   border: 1px solid rgba(231, 213, 174, 0.2);
   border-radius: 20px;
-  padding: 2.2rem 2.4rem;
+  padding: clamp(1.2rem, 3vw, 2.2rem) clamp(1rem, 3vw, 2.4rem);
   backdrop-filter: blur(10px);
 }
 
@@ -137,7 +139,7 @@
 
 .practices-cards-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
   gap: 1.4rem;
   margin-bottom: 1.8rem;
 }
@@ -188,11 +190,20 @@
 }
 
 .practice-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 40px;
   font-size: 0.9rem;
   color: var(--border-gold);
   text-decoration: none;
   font-weight: 500;
   transition: color 0.2s ease;
+}
+
+@media (pointer: coarse), (max-width: 960px) {
+  .practice-link {
+    min-block-size: 44px;
+  }
 }
 
 .practice-link:hover {

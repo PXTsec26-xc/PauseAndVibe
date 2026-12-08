@@ -1,17 +1,22 @@
 .page-viewport {
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--bg-canvas);
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Outer margin surrounding the entire framed page */
 .outer-frame-wrapper {
   width: 100%;
-  height: 100vh;
-  min-height: 600px;
-  padding: clamp(16px, 2.2vw, 24px);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    max(clamp(12px, 2.2vw, 24px), env(safe-area-inset-top, 0px))
+    max(clamp(12px, 2.2vw, 24px), env(safe-area-inset-right, 0px))
+    clamp(12px, 2.2vw, 24px)
+    max(clamp(12px, 2.2vw, 24px), env(safe-area-inset-left, 0px));
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -22,11 +27,11 @@
 .hero-framed-card {
   position: relative;
   width: 100%;
-  height: 100%;
+  min-height: calc(100dvh - 48px);
   max-width: 1800px;
   background: radial-gradient(ellipse at 75% 55%, #002854 0%, #001938 30%, #001126 62%, #000B1C 100%);
   border: 1.2px solid rgba(231, 213, 174, 0.72);
-  border-radius: clamp(24px, 2.6vw, 34px);
+  border-radius: clamp(20px, 2.6vw, 34px);
   box-shadow: 
     0 0 30px rgba(0, 8, 20, 0.9),
     inset 0 0 35px rgba(8, 127, 232, 0.08),
@@ -126,9 +131,11 @@
 .subpage-layout-wrapper {
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   background-color: var(--bg-canvas);
+  overflow-x: clip;
 }
 
 .subpage-header-wrapper {
@@ -136,7 +143,11 @@
   width: 100%;
   max-width: 1800px;
   margin: 0 auto;
-  padding: 16px 24px 0;
+  padding:
+    max(16px, env(safe-area-inset-top, 0px))
+    max(24px, env(safe-area-inset-right, 0px))
+    0
+    max(24px, env(safe-area-inset-left, 0px));
   z-index: 50;
 }
 
@@ -177,12 +188,16 @@
 @media (max-width: 960px) {
   .outer-frame-wrapper {
     height: auto;
-    min-height: 100vh;
-    padding: 12px;
+    min-height: 100dvh;
+    padding:
+      max(12px, env(safe-area-inset-top, 0px))
+      max(12px, env(safe-area-inset-right, 0px))
+      12px
+      max(12px, env(safe-area-inset-left, 0px));
   }
   .hero-framed-card {
     height: auto;
-    min-height: calc(100vh - 24px);
+    min-height: calc(100dvh - 24px);
     border-radius: 20px;
   }
   .hero-main-container {
@@ -203,19 +218,34 @@
   }
 }
 
+@media (max-height: 540px) and (max-width: 960px) {
+  .outer-frame-wrapper,
+  .hero-framed-card {
+    min-height: auto;
+  }
+}
+
 @media (max-width: 480px) {
   .outer-frame-wrapper {
-    padding: 8px;
+    padding:
+      max(8px, env(safe-area-inset-top, 0px))
+      max(8px, env(safe-area-inset-right, 0px))
+      8px
+      max(8px, env(safe-area-inset-left, 0px));
   }
   .hero-framed-card {
     border-radius: 16px;
     border-width: 1px;
   }
   .subpage-header-wrapper {
-    padding: 8px 10px 0;
+    padding:
+      max(8px, env(safe-area-inset-top, 0px))
+      max(10px, env(safe-area-inset-right, 0px))
+      0
+      max(10px, env(safe-area-inset-left, 0px));
   }
   .subpage-header-wrapper .site-header {
-    padding: 0.8rem 1rem;
+    padding: 0.75rem 0.95rem;
     border-radius: 14px;
   }
 }

@@ -68,16 +68,23 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
   border-top: 1px solid rgba(231, 213, 174, 0.12);
   padding-top: 1.8rem;
 }
 
 .carousel-arrow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  min-inline-size: 96px;
   background: transparent;
   border: 1px solid rgba(231, 213, 174, 0.3);
   border-radius: 9999px;
   color: var(--text-ivory);
-  padding: 0.45rem 1.2rem;
+  padding: 0.55rem 1.2rem;
   font-size: 0.88rem;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -90,17 +97,27 @@
 
 .carousel-dots {
   display: flex;
-  gap: 0.6rem;
+  align-items: center;
+  gap: 1.15rem;
 }
 
 .dot-btn {
-  width: 10px;
-  height: 10px;
+  position: relative;
+  width: 12px;
+  height: 12px;
+  min-width: 12px;
+  min-height: 12px;
   border-radius: 50%;
   background: rgba(231, 213, 174, 0.3);
   border: none;
   cursor: pointer;
   transition: all 0.2s ease;
+}
+
+.dot-btn::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
 }
 
 .dot-btn.active {
@@ -148,13 +165,13 @@
   background: rgba(0, 15, 33, 0.65);
   border: 1px solid rgba(231, 213, 174, 0.2);
   border-radius: 24px;
-  padding: 3.5rem 3rem;
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.1rem, 3.5vw, 3rem);
 }
 
 .testimonial-form {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.4rem;
 }
 
 .form-field-group {
@@ -171,13 +188,15 @@
 .form-field-group input,
 .form-field-group select,
 .form-field-group textarea {
+  width: 100%;
+  min-block-size: 46px;
   background: rgba(0, 23, 46, 0.7);
   border: 1px solid rgba(231, 213, 174, 0.25);
   border-radius: 10px;
-  padding: 0.85rem 1.1rem;
+  padding: 0.85rem 1.05rem;
   color: var(--text-ivory);
   font-family: var(--font-body);
-  font-size: 0.95rem;
+  font-size: max(1rem, 16px);
   outline: none;
   transition: all 0.2s ease;
 }
@@ -193,14 +212,21 @@
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  font-size: 0.85rem;
+  min-block-size: 44px;
+  padding-block: 0.25rem;
+  font-size: 0.88rem;
   color: var(--text-secondary);
   line-height: 1.5;
 }
 
 .form-checkbox-group input {
-  margin-top: 0.2rem;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
+  margin-top: 0.1rem;
   accent-color: var(--border-gold);
+  cursor: pointer;
 }
 
 .form-submit-btn {
@@ -229,9 +255,20 @@
 
 @media (max-width: 768px) {
   .testimonial-carousel-container {
-    padding: 2.5rem 1.5rem;
+    padding: 2rem 1.15rem;
+  }
+  .testimonials-integrity-box {
+    flex-direction: column;
+    padding: 1.35rem 1.15rem;
   }
   .submit-experience-section {
-    padding: 2.5rem 1.5rem;
+    padding: 1.75rem 1.15rem;
+  }
+  .carousel-controls-row {
+    justify-content: center;
+  }
+  .form-submit-btn {
+    width: 100%;
+    justify-content: center;
   }
 }

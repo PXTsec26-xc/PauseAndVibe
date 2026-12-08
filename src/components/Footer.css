@@ -2,8 +2,12 @@
   width: 100%;
   background: #000814;
   border-top: 1px solid rgba(231, 213, 174, 0.18);
-  padding: 5rem 2rem 2.5rem;
-  margin-top: 5rem;
+  padding:
+    clamp(3rem, 5vw, 5rem)
+    max(clamp(1.1rem, 3vw, 2rem), env(safe-area-inset-right, 0px))
+    max(2.5rem, env(safe-area-inset-bottom, 0px))
+    max(clamp(1.1rem, 3vw, 2rem), env(safe-area-inset-left, 0px));
+  margin-top: clamp(3rem, 5vw, 5rem);
 }
 
 .footer-inner-wrapper {
@@ -79,14 +83,25 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+  gap: 0.35rem;
 }
 
 .footer-links-list a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 36px;
   font-size: 0.92rem;
   color: var(--text-secondary);
   text-decoration: none;
   transition: all 0.2s ease;
+}
+
+@media (pointer: coarse), (max-width: 960px) {
+  .footer-links-list a,
+  .footer-bottom-links a {
+    min-block-size: 44px;
+    padding-block: 0.25rem;
+  }
 }
 
 .footer-links-list a:hover {

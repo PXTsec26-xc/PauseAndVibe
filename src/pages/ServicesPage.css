@@ -7,6 +7,9 @@
 }
 
 .breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 40px;
   color: var(--border-gold);
   text-decoration: none;
   font-size: 0.95rem;
@@ -14,16 +17,11 @@
   transition: color 0.2s ease;
 }
 
-.breadcrumb-link:hover {
-  color: #FFFFFF;
-  text-decoration: underline;
-}
-
 /* Master Grid */
 .services-master-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: clamp(1.25rem, 2.5vw, 2rem);
 }
 
 .service-master-card {
@@ -78,13 +76,28 @@
   border-top: 1px solid rgba(231, 213, 174, 0.1);
 }
 
+.breadcrumb-link:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+}
+
 .service-card-cta {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 40px;
   font-family: var(--font-body);
   font-size: 0.95rem;
   color: var(--border-gold);
   text-decoration: none;
   font-weight: 500;
   transition: all 0.2s ease;
+}
+
+@media (pointer: coarse), (max-width: 960px) {
+  .breadcrumb-link,
+  .service-card-cta {
+    min-block-size: 44px;
+  }
 }
 
 .service-card-cta:hover {
@@ -160,8 +173,8 @@
 
 .service-pillars-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 1.5rem;
   margin-top: 1.8rem;
 }
 
@@ -205,7 +218,7 @@
   background: rgba(0, 15, 33, 0.65);
   border: 1px solid rgba(231, 213, 174, 0.18);
   border-radius: 20px;
-  padding: 3rem 2.5rem;
+  padding: clamp(1.5rem, 3.5vw, 3rem) clamp(1.1rem, 3vw, 2.5rem);
   margin: 2.5rem 0;
 }
 
@@ -221,12 +234,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 2rem;
+  gap: 1.5rem 2rem;
   background: radial-gradient(circle at center, rgba(8, 127, 232, 0.18) 0%, rgba(0, 17, 38, 0.8) 80%);
   border: 1px solid rgba(231, 213, 174, 0.25);
   border-radius: 20px;
-  padding: 2.8rem 2.4rem;
-  margin: 3rem 0;
+  padding: clamp(1.5rem, 3.5vw, 2.8rem) clamp(1.1rem, 3vw, 2.4rem);
+  margin: 2.5rem 0;
   flex-wrap: wrap;
 }
 

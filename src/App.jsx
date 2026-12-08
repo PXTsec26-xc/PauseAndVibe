@@ -41,6 +41,9 @@ function MainAppContent() {
 
   return (
     <div className="page-viewport" id="top">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       {/* 
         HOMEPAGE: Preserves the exact, pixel-accurate original framed hero
         with midnight navy background, thin gold border, logo, and artwork.
@@ -60,7 +63,7 @@ function MainAppContent() {
               <Header />
 
               {/* Hero Two-Column Grid */}
-              <main className="hero-main-container">
+              <main id="main-content" tabIndex={-1} className="hero-main-container">
                 <div className="hero-left-column">
                   <HeroContent />
                 </div>
@@ -92,7 +95,7 @@ function MainAppContent() {
           </div>
 
           {/* Main Subpage Content */}
-          <main className="subpage-main-content">
+          <main id="main-content" tabIndex={-1} className="subpage-main-content">
             {isAbout && <AboutPage />}
             {isServices && <ServicesPage />}
             {isExplore && <ExplorePage />}

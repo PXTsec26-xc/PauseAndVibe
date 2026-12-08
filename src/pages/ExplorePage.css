@@ -11,6 +11,10 @@
 }
 
 .explore-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
   padding: 0.55rem 1.4rem;
   background: rgba(0, 23, 46, 0.6);
   border: 1px solid rgba(231, 213, 174, 0.25);
@@ -37,16 +41,16 @@
 
 .explore-overview-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-  gap: 2.5rem;
-  margin: 3rem 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin: clamp(1.75rem, 3.5vw, 3rem) 0;
 }
 
 .explore-feature-card {
   background: radial-gradient(circle at 40% 30%, rgba(8, 127, 232, 0.12) 0%, rgba(0, 17, 38, 0.8) 75%);
   border: 1px solid rgba(231, 213, 174, 0.25);
   border-radius: 22px;
-  padding: 3rem 2.5rem;
+  padding: clamp(1.5rem, 3.5vw, 3rem) clamp(1.15rem, 3vw, 2.5rem);
   display: flex;
   flex-direction: column;
   justify-content: space-between;

@@ -97,6 +97,14 @@
   outline: none;
 }
 
+@media (pointer: coarse), (max-width: 960px) {
+  .chakra-hotspot-btn::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+}
+
 .chakra-hotspot-btn:hover,
 .chakra-hotspot-btn:focus-visible {
   transform: scale(1.22);
@@ -515,13 +523,13 @@
   /* Fixed compact card on mobile docked below header so body is unobstructed */
   .chakra-info-panel {
     position: fixed;
-    top: 76px;
-    left: 16px;
-    right: 16px;
+    top: max(76px, calc(64px + env(safe-area-inset-top, 0px)));
+    left: max(16px, env(safe-area-inset-left, 0px));
+    right: max(16px, env(safe-area-inset-right, 0px));
     width: auto;
     max-width: 440px;
     margin: 0 auto;
-    max-height: 44vh;
+    max-height: 46dvh;
     overflow-y: auto;
     z-index: 100;
     transform: none;
@@ -531,6 +539,13 @@
       0 0 30px var(--active-glow);
     border-radius: 18px;
     animation: mobilePanelFade 0.25s ease forwards;
+  }
+
+  .panel-close-btn {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
   }
 
   @keyframes mobilePanelFade {
@@ -546,5 +561,14 @@
 
   .chakra-hover-badge {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chakra-hotspot-btn.active,
+  .chakra-aura-ring,
+  .chakra-hover-badge,
+  .chakra-info-panel {
+    animation: none;
   }
 }

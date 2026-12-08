@@ -1,12 +1,12 @@
 .additional-sections-container {
   width: 100%;
   max-width: 1200px;
-  margin: 4rem auto 0;
-  padding: 0 2rem 5rem;
+  margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+  padding: 0 clamp(1rem, 3vw, 2rem) clamp(3rem, 5vw, 5rem);
 }
 
 .content-section {
-  padding: 5rem 0;
+  padding: clamp(2.8rem, 5vw, 5rem) 0;
   border-top: 1px solid rgba(231, 213, 174, 0.12);
   scroll-margin-top: 2rem;
 }
@@ -47,10 +47,11 @@
 
 .section-text {
   font-family: var(--font-body);
-  font-size: 1.12rem;
+  font-size: clamp(0.98rem, 1.3vw, 1.12rem);
   line-height: 1.75;
   color: var(--text-secondary);
-  margin-bottom: 2rem;
+  max-width: 68ch;
+  margin: 0 auto 2rem;
 }
 
 .section-cta-group {
@@ -60,9 +61,9 @@
 /* Offering Cards */
 .offerings-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 2rem;
-  margin: 3rem 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+  margin: clamp(2rem, 4vw, 3rem) 0;
   text-align: left;
 }
 
@@ -112,6 +113,9 @@
 }
 
 .offering-card-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 40px;
   font-size: 0.9rem;
   color: var(--border-gold);
   text-decoration: none;
@@ -131,9 +135,9 @@
 /* Programs Grid */
 .programs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-  gap: 2rem;
-  margin-top: 3rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+  margin-top: clamp(2rem, 4vw, 3rem);
   text-align: left;
 }
 
@@ -179,11 +183,21 @@
 }
 
 .prog-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 40px;
   font-size: 0.9rem;
   color: var(--electric-blue);
   text-decoration: none;
   font-weight: 500;
   transition: all 0.2s ease;
+}
+
+@media (pointer: coarse), (max-width: 960px) {
+  .offering-card-link,
+  .prog-link {
+    min-block-size: 44px;
+  }
 }
 
 .prog-link:hover {
@@ -196,7 +210,7 @@
   background: radial-gradient(ellipse at 60% 40%, rgba(8, 127, 232, 0.18) 0%, rgba(0, 15, 33, 0.88) 75%);
   border: 1px solid rgba(231, 213, 174, 0.28);
   border-radius: 24px;
-  padding: 3.5rem 3rem;
+  padding: clamp(1.75rem, 4vw, 3.5rem) clamp(1.1rem, 3.5vw, 3rem);
   text-align: center;
   box-shadow: 0 10px 35px rgba(0, 10, 25, 0.6);
 }
@@ -247,7 +261,7 @@
   background: radial-gradient(circle at center, rgba(8, 127, 232, 0.12) 0%, rgba(0, 17, 38, 0.8) 80%);
   border: 1px solid rgba(231, 213, 174, 0.3);
   border-radius: 24px;
-  padding: 4rem 2.5rem;
+  padding: clamp(2rem, 4.5vw, 4rem) clamp(1.1rem, 3.5vw, 2.5rem);
 }
 
 .booking-action {

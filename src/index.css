@@ -33,13 +33,91 @@
 html, body {
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--bg-canvas);
   color: var(--text-ivory);
   font-family: var(--font-body);
-  overflow-x: hidden;
+  overflow-wrap: break-word;
   scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  scroll-padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+img, video {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+:where(a, code) {
+  overflow-wrap: anywhere;
+}
+
+:where(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+/* Keyboard Skip Link & Visually Hidden Utility */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 9999;
+  padding: 0.75rem 1.2rem;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+}
+
+.skip-link:not(:focus-visible) {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+/* Global Accessible Focus Indicator (WCAG 2.4.7) */
+:where(a, button, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 2.5px solid var(--border-gold);
+  outline-offset: 3px;
+}
+
+/* Touch Target Minimums for Coarse Pointers & Touch Viewports (WCAG 2.5.5 / 2.5.8) */
+@media (pointer: coarse), (max-width: 960px) {
+  :where(button, select, input:not([type="checkbox"], [type="radio"]), textarea, [role="button"]) {
+    min-block-size: 44px;
+  }
+}
+
+/* Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  html, body {
+    scroll-behavior: auto;
+  }
+  .btn-primary,
+  .offering-card,
+  .program-card,
+  .service-master-card,
+  .service-pillar-card,
+  .awareness-card,
+  .pillar-card,
+  .explore-feature-card,
+  .mood-chip,
+  .practice-card {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    transform: none !important;
+  }
 }
 
 /* Custom subtle scrollbar */

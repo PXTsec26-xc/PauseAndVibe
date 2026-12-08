@@ -15,7 +15,7 @@ export default function Header() {
   const servicesRef = useRef(null);
   const exploreRef = useRef(null);
 
-  // Close dropdowns on outside click
+  // Close dropdowns on outside click and Escape key; close mobile drawer on route change
   useEffect(() => {
     const handleOutsideClick = (e) => {
       if (servicesRef.current && !servicesRef.current.contains(e.target)) {
@@ -25,9 +25,26 @@ export default function Header() {
         setExploreDropdownOpen(false);
       }
     };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setServicesDropdownOpen(false);
+        setExploreDropdownOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
     document.addEventListener('mousedown', handleOutsideClick);
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setServicesDropdownOpen(false);
+    setExploreDropdownOpen(false);
+  }, [currentPath]);
 
   const serviceSubItems = [
     { name: 'Yoga Practices', path: '/services/yoga' },
@@ -189,19 +206,25 @@ export default function Header() {
       </nav>
 
       {/* Mobile Hamburger Toggle */}
-      <button 
+      <button
+        type="button"
         className={`mobile-menu-toggle ${mobileMenuOpen ? 'open' : ''}`}
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         aria-label="Toggle navigation menu"
         aria-expanded={mobileMenuOpen}
+        aria-controls="mobile-nav-drawer"
       >
-        <span className="hamburger-bar"></span>
-        <span className="hamburger-bar"></span>
-        <span className="hamburger-bar"></span>
+        <span className="hamburger-bar" aria-hidden="true"></span>
+        <span className="hamburger-bar" aria-hidden="true"></span>
+        <span className="hamburger-bar" aria-hidden="true"></span>
       </button>
 
       {/* Mobile Menu Drawer */}
-      <div className={`mobile-nav-drawer ${mobileMenuOpen ? 'open' : ''}`}>
+      <nav
+        id="mobile-nav-drawer"
+        aria-label="Mobile Navigation"
+        className={`mobile-nav-drawer ${mobileMenuOpen ? 'open' : ''}`}
+      >
         <ul className="mobile-nav-list">
           <li>
             <Link 
@@ -232,10 +255,12 @@ export default function Header() {
               >
                 Services
               </Link>
-              <button 
+              <button
+                type="button"
                 className="mobile-accordion-arrow"
                 onClick={() => setMobileServicesOpen(!mobileServicesOpen)}
                 aria-label="Toggle services submenu"
+                aria-expanded={mobileServicesOpen}
               >
                 {mobileServicesOpen ? '▲' : '▼'}
               </button>
@@ -267,10 +292,12 @@ export default function Header() {
               >
                 Explore
               </Link>
-              <button 
+              <button
+                type="button"
                 className="mobile-accordion-arrow"
                 onClick={() => setMobileExploreOpen(!mobileExploreOpen)}
                 aria-label="Toggle explore submenu"
+                aria-expanded={mobileExploreOpen}
               >
                 {mobileExploreOpen ? '▲' : '▼'}
               </button>
@@ -329,7 +356,7 @@ export default function Header() {
             </Link>
           </li>
         </ul>
-      </div>
+      </nav>
     </header>
   );
 }

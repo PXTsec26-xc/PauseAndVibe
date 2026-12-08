@@ -641,6 +641,10 @@
 
 .chakra-nav-control-btn,
 .chakra-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
   padding: 0.65rem 1.05rem;
   border-radius: 9999px;
   font-family: var(--font-body, 'Montserrat', sans-serif);
@@ -699,7 +703,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.38rem;
-  padding: 0.34rem 0.72rem;
+  min-block-size: 38px;
+  padding: 0.42rem 0.8rem;
   border-radius: 9999px;
   background: rgba(10, 24, 52, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -709,6 +714,13 @@
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
+}
+
+@media (pointer: coarse), (max-width: 960px) {
+  .quick-chakra-pill {
+    min-block-size: 44px;
+    padding: 0.5rem 0.9rem;
+  }
 }
 
 .quick-chakra-pill:hover {
@@ -790,7 +802,7 @@
   }
 
   .chakra-body-frame {
-    max-width: 340px;
+    max-width: 360px;
   }
 
   .ebm-info-panel {
@@ -802,10 +814,18 @@
   }
 }
 
+@media (min-width: 600px) and (max-width: 960px) {
+  .chakra-directory-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+}
+
 @media (max-width: 560px) {
   .emotional-body-map-container {
     margin: 1rem auto 2rem;
-    padding: 1.4rem 0.95rem;
+    padding: 1.25rem 0.9rem;
     border-radius: 18px;
   }
 
@@ -822,7 +842,7 @@
   }
 
   .ebm-info-panel {
-    padding: 1.25rem 1rem;
+    padding: 1.2rem 0.95rem;
   }
 
   .directory-color-label {
@@ -837,5 +857,15 @@
   .chakra-reset-btn {
     width: 100%;
     text-align: center;
+  }
+}
+
+@media (max-width: 374px) {
+  .emotional-body-map-container {
+    padding: 1rem 0.65rem;
+  }
+
+  .chakra-body-frame {
+    max-width: 260px;
   }
 }
