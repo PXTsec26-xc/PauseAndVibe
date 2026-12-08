@@ -7,6 +7,9 @@
 }
 
 .breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 40px;
   color: var(--border-gold);
   text-decoration: none;
   font-size: 0.95rem;
@@ -14,34 +17,31 @@
   transition: color 0.2s ease;
 }
 
-.breadcrumb-link:hover {
-  color: #FFFFFF;
-  text-decoration: underline;
-}
-
 /* Master Grid */
 .services-master-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: clamp(1.25rem, 2.5vw, 2rem);
 }
 
 .service-master-card {
-  background: rgba(0, 23, 46, 0.55);
-  border: 1px solid rgba(231, 213, 174, 0.2);
-  border-radius: 20px;
-  padding: 2.4rem 2rem;
+  background: var(--glass-bg);
+  border: 1px solid rgba(216, 189, 131, 0.22);
+  border-radius: 22px;
+  padding: 2.3rem 1.95rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: all 0.3s ease;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 36px rgba(7, 11, 24, 0.48);
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
 .service-master-card:hover {
-  border-color: rgba(231, 213, 174, 0.5);
+  border-color: rgba(216, 189, 131, 0.52);
   transform: translateY(-4px);
-  box-shadow: 0 10px 30px rgba(0, 10, 25, 0.6);
-  background: rgba(0, 28, 56, 0.75);
+  box-shadow: 0 18px 44px rgba(7, 11, 24, 0.72), 0 0 24px rgba(185, 169, 214, 0.14);
 }
 
 .card-eyebrow {
@@ -55,11 +55,11 @@
 }
 
 .card-title {
-  font-family: var(--font-heading);
-  font-size: 1.45rem;
-  font-weight: 400;
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 500;
   color: var(--text-ivory);
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.85rem;
 }
 
 .card-lead {
@@ -78,13 +78,28 @@
   border-top: 1px solid rgba(231, 213, 174, 0.1);
 }
 
+.breadcrumb-link:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+}
+
 .service-card-cta {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 40px;
   font-family: var(--font-body);
   font-size: 0.95rem;
   color: var(--border-gold);
   text-decoration: none;
   font-weight: 500;
   transition: all 0.2s ease;
+}
+
+@media (pointer: coarse), (max-width: 960px) {
+  .breadcrumb-link,
+  .service-card-cta {
+    min-block-size: 44px;
+  }
 }
 
 .service-card-cta:hover {
@@ -160,21 +175,21 @@
 
 .service-pillars-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 1.5rem;
   margin-top: 1.8rem;
 }
 
 .service-pillar-card {
-  background: rgba(0, 23, 46, 0.6);
-  border: 1px solid rgba(231, 213, 174, 0.18);
-  border-radius: 16px;
+  background: var(--glass-bg);
+  border: 1px solid rgba(216, 189, 131, 0.22);
+  border-radius: 18px;
   padding: 2rem 1.6rem;
-  transition: all 0.25s ease;
+  transition: transform 0.25s ease, border-color 0.25s ease;
 }
 
 .service-pillar-card:hover {
-  border-color: rgba(231, 213, 174, 0.4);
+  border-color: rgba(216, 189, 131, 0.45);
   transform: translateY(-3px);
 }
 
@@ -202,17 +217,17 @@
 }
 
 .service-narrative-section {
-  background: rgba(0, 15, 33, 0.65);
-  border: 1px solid rgba(231, 213, 174, 0.18);
-  border-radius: 20px;
-  padding: 3rem 2.5rem;
+  background: var(--glass-bg);
+  border: 1px solid rgba(216, 189, 131, 0.22);
+  border-radius: 22px;
+  padding: clamp(1.5rem, 3.5vw, 3rem) clamp(1.1rem, 3vw, 2.5rem);
   margin: 2.5rem 0;
 }
 
 .narrative-heading {
-  font-family: var(--font-heading);
-  font-size: 1.5rem;
-  font-weight: 300;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 500;
   color: var(--text-ivory);
   margin-bottom: 1.2rem;
 }
@@ -221,12 +236,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 2rem;
-  background: radial-gradient(circle at center, rgba(8, 127, 232, 0.18) 0%, rgba(0, 17, 38, 0.8) 80%);
-  border: 1px solid rgba(231, 213, 174, 0.25);
-  border-radius: 20px;
-  padding: 2.8rem 2.4rem;
-  margin: 3rem 0;
+  gap: 1.5rem 2rem;
+  background: radial-gradient(circle at 50% 25%, rgba(185, 169, 214, 0.16) 0%, rgba(24, 43, 74, 0.78) 58%, rgba(16, 23, 45, 0.92) 100%);
+  border: 1px solid rgba(216, 189, 131, 0.28);
+  border-radius: 22px;
+  padding: clamp(1.5rem, 3.5vw, 2.8rem) clamp(1.1rem, 3vw, 2.4rem);
+  margin: 2.5rem 0;
   flex-wrap: wrap;
 }
 

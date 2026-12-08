@@ -98,6 +98,25 @@ export const CHAKRAS_DATA = [
 export default function ChakraExplorer({ compact = false }) {
   const [selectedChakra, setSelectedChakra] = useState(CHAKRAS_DATA[3]); // default Anahata Heart
 
+  const handleTabKeyDown = (e, index) => {
+    let nextIndex = null;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      nextIndex = (index + 1) % CHAKRAS_DATA.length;
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      nextIndex = (index - 1 + CHAKRAS_DATA.length) % CHAKRAS_DATA.length;
+    } else if (e.key === 'Home') {
+      nextIndex = 0;
+    } else if (e.key === 'End') {
+      nextIndex = CHAKRAS_DATA.length - 1;
+    }
+    if (nextIndex !== null) {
+      e.preventDefault();
+      setSelectedChakra(CHAKRAS_DATA[nextIndex]);
+      const nextBtn = document.getElementById(`chakra-tab-${CHAKRAS_DATA[nextIndex].id}`);
+      if (nextBtn) nextBtn.focus();
+    }
+  };
+
   return (
     <div className={`chakra-explorer-container ${compact ? 'compact' : ''}`}>
       {!compact && (
@@ -114,19 +133,24 @@ export default function ChakraExplorer({ compact = false }) {
         {/* Chakra Selector Column / Alignment Line */}
         <div className="chakra-spine-column" role="tablist" aria-label="Seven Chakras Selector">
           <div className="spine-glow-line" aria-hidden="true" />
-          {CHAKRAS_DATA.map((ch) => {
+          {CHAKRAS_DATA.map((ch, idx) => {
             const isSelected = selectedChakra.id === ch.id;
             return (
               <button
                 key={ch.id}
+                id={`chakra-tab-${ch.id}`}
+                type="button"
                 role="tab"
                 aria-selected={isSelected}
+                aria-controls={`chakra-panel-${ch.id}`}
+                tabIndex={isSelected ? 0 : -1}
                 className={`chakra-pill-button ${isSelected ? 'active' : ''}`}
                 style={{
                   '--chakra-col': ch.color,
                   '--chakra-glow': ch.glow
                 }}
                 onClick={() => setSelectedChakra(ch)}
+                onKeyDown={(e) => handleTabKeyDown(e, idx)}
               >
                 <span className="chakra-dot" style={{ backgroundColor: ch.color }} />
                 <span className="chakra-number">0{ch.number}</span>
@@ -138,16 +162,18 @@ export default function ChakraExplorer({ compact = false }) {
         </div>
 
         {/* Selected Chakra Deep-Dive Card */}
-        <div 
+        <div
+          id={`chakra-panel-${selectedChakra.id}`}
           className="chakra-detail-card"
           style={{
             borderColor: selectedChakra.color,
-            boxShadow: `0 0 35px ${selectedChakra.glow}`
+            boxShadow: `0 18px 48px rgba(7, 11, 24, 0.72), 0 0 32px ${selectedChakra.glow}`
           }}
           role="tabpanel"
+          aria-labelledby={`chakra-tab-${selectedChakra.id}`}
         >
           <div className="chakra-card-header">
-            <div 
+            <div
               className="chakra-card-orb"
               style={{
                 backgroundColor: selectedChakra.color,
@@ -156,10 +182,23 @@ export default function ChakraExplorer({ compact = false }) {
             >
               <span>0{selectedChakra.number}</span>
             </div>
-            <div>
+            <div className="chakra-card-titles">
               <span className="chakra-detail-sanskrit">{selectedChakra.sanskrit}</span>
               <h4 className="chakra-detail-english">{selectedChakra.english}</h4>
             </div>
+            <svg
+              className="chakra-card-lotus-emblem"
+              viewBox="0 0 64 48"
+              fill="none"
+              style={{ color: selectedChakra.color }}
+              aria-hidden="true"
+            >
+              <path d="M32 6C28 16 28 26 32 36C36 26 36 16 32 6Z" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M32 36C24 31 18 23 17 13C24 18 29 26 32 36Z" stroke="currentColor" strokeWidth="1.4" />
+              <path d="M32 36C40 31 46 23 47 13C40 18 35 26 32 36Z" stroke="currentColor" strokeWidth="1.4" />
+              <path d="M32 37C21 36 12 31 8 23C16 24 24 29 32 37Z" stroke="currentColor" strokeWidth="1.35" />
+              <path d="M32 37C43 36 52 31 56 23C48 24 40 29 32 37Z" stroke="currentColor" strokeWidth="1.35" />
+            </svg>
           </div>
 
           <div className="chakra-meta-grid">

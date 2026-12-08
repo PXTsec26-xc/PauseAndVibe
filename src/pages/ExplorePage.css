@@ -11,47 +11,51 @@
 }
 
 .explore-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
   padding: 0.55rem 1.4rem;
-  background: rgba(0, 23, 46, 0.6);
-  border: 1px solid rgba(231, 213, 174, 0.25);
+  background: rgba(24, 43, 74, 0.58);
+  border: 1px solid rgba(216, 189, 131, 0.25);
   border-radius: 9999px;
   color: var(--text-ivory);
   font-family: var(--font-body);
   font-size: 0.92rem;
   text-decoration: none;
-  transition: all 0.25s ease;
+  transition: border-color 0.22s ease, background-color 0.22s ease;
 }
 
 .explore-nav-btn:hover {
-  border-color: rgba(231, 213, 174, 0.55);
-  background: rgba(8, 127, 232, 0.15);
+  border-color: rgba(216, 189, 131, 0.58);
+  background: rgba(185, 169, 214, 0.16);
 }
 
 .explore-nav-btn.active {
-  background: var(--btn-primary-bg);
+  background: linear-gradient(135deg, #E5CC95 0%, #D8BD83 100%);
   color: var(--btn-primary-text);
-  border-color: var(--btn-primary-bg);
-  box-shadow: 0 0 16px rgba(255, 226, 182, 0.4);
-  font-weight: 500;
+  border-color: var(--celestial-gold);
+  box-shadow: 0 0 18px rgba(216, 189, 131, 0.38);
+  font-weight: 600;
 }
 
 .explore-overview-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-  gap: 2.5rem;
-  margin: 3rem 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin: clamp(1.75rem, 3.5vw, 3rem) 0;
 }
 
 .explore-feature-card {
-  background: radial-gradient(circle at 40% 30%, rgba(8, 127, 232, 0.12) 0%, rgba(0, 17, 38, 0.8) 75%);
-  border: 1px solid rgba(231, 213, 174, 0.25);
-  border-radius: 22px;
-  padding: 3rem 2.5rem;
+  background: radial-gradient(circle at 40% 25%, rgba(185, 169, 214, 0.14) 0%, rgba(24, 43, 74, 0.72) 55%, rgba(16, 23, 45, 0.9) 100%);
+  border: 1px solid rgba(216, 189, 131, 0.26);
+  border-radius: 24px;
+  padding: clamp(1.5rem, 3.5vw, 3rem) clamp(1.15rem, 3vw, 2.5rem);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 10px 35px rgba(0, 8, 20, 0.6);
-  transition: all 0.3s ease;
+  box-shadow: 0 18px 46px rgba(7, 11, 24, 0.62);
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
 .explore-feature-card:hover {
@@ -71,9 +75,9 @@
 }
 
 .explore-feature-card h3 {
-  font-family: var(--font-heading);
-  font-size: 1.8rem;
-  font-weight: 400;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 500;
   color: var(--text-ivory);
   margin-bottom: 1rem;
 }

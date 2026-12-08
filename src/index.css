@@ -1,22 +1,32 @@
 :root {
-  --bg-canvas: #000918;
-  --bg-primary: #001126;
-  --bg-secondary: #00172E;
-  --bg-glow: #003C75;
-  --electric-blue: #087FE8;
-  
-  --border-gold: #E7D5AE;
-  --border-gold-soft: rgba(231, 213, 174, 0.4);
-  --border-gold-subtle: rgba(231, 213, 174, 0.25);
-  
-  --text-ivory: #F7E6C8;
-  --text-ivory-light: #FDF6E9;
-  --text-secondary: #C8CCD2;
-  --text-muted: #8E9BAE;
-  
-  --btn-primary-bg: #FFE2B6;
-  --btn-primary-text: #142033;
-  --btn-glow: rgba(255, 226, 182, 0.35);
+  --bg-canvas: #10172D;
+  --bg-primary: #182B4A;
+  --bg-secondary: #13213D;
+  --bg-glow: #283D69;
+  --electric-blue: #78B9B0;
+
+  --celestial-indigo: #10172D;
+  --celestial-cosmic: #182B4A;
+  --celestial-gold: #D8BD83;
+  --celestial-lavender: #B9A9D6;
+  --celestial-pearl: #F4F0E8;
+  --celestial-teal: #78B9B0;
+
+  --border-gold: #D8BD83;
+  --border-gold-soft: rgba(216, 189, 131, 0.42);
+  --border-gold-subtle: rgba(216, 189, 131, 0.22);
+  --border-lavender-subtle: rgba(185, 169, 214, 0.24);
+  --glass-bg: linear-gradient(165deg, rgba(24, 43, 74, 0.68), rgba(16, 23, 45, 0.86));
+  --glass-bg-elevated: linear-gradient(155deg, rgba(31, 53, 90, 0.78), rgba(16, 23, 45, 0.92));
+
+  --text-ivory: #F4F0E8;
+  --text-ivory-light: #FAF7F0;
+  --text-secondary: #D4CFE0;
+  --text-muted: #A9A2B8;
+
+  --btn-primary-bg: #D8BD83;
+  --btn-primary-text: #10172D;
+  --btn-glow: rgba(216, 189, 131, 0.38);
 
   --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
   --font-devanagari: 'Rozha One', 'Noto Serif Devanagari', serif;
@@ -33,13 +43,91 @@
 html, body {
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--bg-canvas);
   color: var(--text-ivory);
   font-family: var(--font-body);
-  overflow-x: hidden;
+  overflow-wrap: break-word;
   scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  scroll-padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+img, video {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+:where(a, code) {
+  overflow-wrap: anywhere;
+}
+
+:where(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+/* Keyboard Skip Link & Visually Hidden Utility */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 9999;
+  padding: 0.75rem 1.2rem;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+}
+
+.skip-link:not(:focus-visible) {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+/* Global Accessible Focus Indicator (WCAG 2.4.7) */
+:where(a, button, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 2.5px solid var(--border-gold);
+  outline-offset: 3px;
+}
+
+/* Touch Target Minimums for Coarse Pointers & Touch Viewports (WCAG 2.5.5 / 2.5.8) */
+@media (pointer: coarse), (max-width: 960px) {
+  :where(button, select, input:not([type="checkbox"], [type="radio"]), textarea, [role="button"]) {
+    min-block-size: 44px;
+  }
+}
+
+/* Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  html, body {
+    scroll-behavior: auto;
+  }
+  .btn-primary,
+  .offering-card,
+  .program-card,
+  .service-master-card,
+  .service-pillar-card,
+  .awareness-card,
+  .pillar-card,
+  .explore-feature-card,
+  .mood-chip,
+  .practice-card {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    transform: none !important;
+  }
 }
 
 /* Custom subtle scrollbar */
@@ -50,9 +138,9 @@ html, body {
   background: var(--bg-canvas);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(231, 213, 174, 0.2);
+  background: rgba(216, 189, 131, 0.26);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(231, 213, 174, 0.4);
+  background: rgba(216, 189, 131, 0.48);
 }
